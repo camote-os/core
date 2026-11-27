@@ -152,6 +152,15 @@ PRs must include:
 - Squash merge preferred. Delete branch after merge.
 - See `WORKFLOW.md` for full lifecycle details.
 
+## Local Kanvas board
+
+Session work is tracked on the local board (`kanvas.json`, CLI in `.agents/skills/kanvas/`).
+
+- At the start of every session: confirm the board server is up (`o2ctl services ls | grep kanvas`, else start it as the `kanvas-board` service or run `python3 .agents/skills/kanvas/kanvas.py serve`), then run `status`.
+- Always report the tasks currently in `proposed`: they wait for the human to approve them in the board. Re-report any still pending when the session resumes.
+- Never work on a `proposed` task. Only `todo`, `ready` and `doing` tasks are actionable; the board — not the conversation — is the approval.
+- Marking tasks done, approving proposals and changing approved tasks belong to the human.
+
 ## Security & Configuration
 
 Never commit secrets, SSH keys, or device-specific credentials. Keep credentials in environment variables. Confirm `.gitignore` excludes local-only artifacts (`references/`, `output/`, `.venv/`, `node_modules/`).
