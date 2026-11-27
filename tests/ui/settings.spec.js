@@ -1142,6 +1142,58 @@ test("litert-backed text-only model shows Text only chip and disables image uplo
   await expect(page.locator("#attachImageBtn")).toBeDisabled();
 });
 
+test("vision-capable model with vision disabled blocks image upload", async ({ page }) => {
+  await page.route("**/v1/chat/completions", (route) => fulfillStreamingChat(route));
+  await page.route("**/status", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(makeStatusPayload({
+        model: {
+          filename: "Qwen3.5-2B-Q4_K_M.gguf",
+          active_model_id: "default",
+          settings: {
+            chat: {
+              system_prompt: "", stream: true, generation_mode: "random", seed: 42,
+              temperature: 0.2, top_p: 0.95, top_k: 20, repetition_penalty: 1.05,
+              presence_penalty: 0.0, max_tokens: 8192, cache_prompt: true,
+            },
+            vision: { enabled: false, projector_mode: "default", projector_filename: "" },
+          },
+          capabilities: { vision: true },
+          projector: { present: false, filename: null, default_candidates: [] },
+        },
+        models: [
+          {
+            id: "default",
+            filename: "Qwen3.5-2B-Q4_K_M.gguf",
+            source_url: null, source_type: "local_file",
+            status: "ready", is_active: true,
+            settings: {
+              chat: {
+                system_prompt: "", stream: true, generation_mode: "random", seed: 42,
+                temperature: 0.2, top_p: 0.95, top_k: 20, repetition_penalty: 1.05,
+                presence_penalty: 0.0, max_tokens: 8192, cache_prompt: true,
+              },
+              vision: { enabled: false, projector_mode: "default", projector_filename: "" },
+            },
+            capabilities: { vision: true },
+            projector: { present: false, filename: null, default_candidates: [] },
+            bytes_total: 0, bytes_downloaded: 0, percent: 0, error: null,
+          },
+        ],
+      })),
+    });
+  });
+
+  await waitUntilReady(page);
+
+  // Vision is supported by the model but switched off in its settings, so the
+  // composer must behave as text-only: attach disabled with an explicit notice.
+  await expect(page.locator("#attachImageBtn")).toBeDisabled();
+  await expect(page.locator("#attachImageBtn")).toHaveAttribute("title", /text-only/i);
+});
+
 test("advanced settings show and apply the llama context size", async ({ page }) => {
   const posted = [];
   await page.route("**/status", async (route) => {

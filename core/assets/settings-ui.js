@@ -160,6 +160,8 @@ import { flushPendingNoticeDismissal } from "./platform-notify.js";
     export function activeRuntimeVisionCapability(statusPayload = appState.latestStatus) {
       const activeModel = resolveActiveRuntimeModel(statusPayload);
       const supportsVision = activeModel?.capabilities?.vision;
+      const visionEnabled = activeModel?.settings?.vision?.enabled;
+      if (supportsVision === true && visionEnabled === false) return false;
       return typeof supportsVision === "boolean" ? supportsVision : null;
     }
 
