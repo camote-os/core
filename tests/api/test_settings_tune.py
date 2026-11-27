@@ -41,7 +41,7 @@ def test_tune_endpoint_returns_preset_and_diff(runtime):
         "temperature": (0.7, 0.2),
         "top_p": (0.8, 0.95),
         "repetition_penalty": (1.0, 1.05),
-        "presence_penalty": (1.5, 1.0),
+        "presence_penalty": (1.5, 0.0),
     }
     assert body["settings"]["temperature"] == 0.2
     assert body["settings"]["max_tokens"] == 16384

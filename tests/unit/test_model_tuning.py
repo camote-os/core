@@ -25,12 +25,12 @@ def test_classify_model_preset_from_filename():
     assert classify_model_preset("") == "instruct"
 
 
-def test_instruct_defaults_report_no_changes():
+def test_instruct_preset_only_resets_presence_penalty():
     result = suggest_model_tune(dict(DEFAULT_CHAT), filename="gemma-4-12b-it.gguf")
 
     assert result["preset"] == "instruct"
-    assert result["changes"] == []
-    assert result["settings"] == DEFAULT_CHAT
+    assert result["changes"] == [{"key": "presence_penalty", "from": 1.5, "to": 0.0}]
+    assert result["settings"] == {**DEFAULT_CHAT, "presence_penalty": 0.0}
 
 
 def test_coder_preset_changes_sampling_and_keeps_other_keys():
@@ -42,7 +42,7 @@ def test_coder_preset_changes_sampling_and_keeps_other_keys():
         "temperature": (0.7, 0.2),
         "top_p": (0.8, 0.95),
         "repetition_penalty": (1.0, 1.05),
-        "presence_penalty": (1.5, 1.0),
+        "presence_penalty": (1.5, 0.0),
     }
     # top_k already matches the preset target, so it is not reported.
     assert "top_k" not in changed

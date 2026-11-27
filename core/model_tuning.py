@@ -15,12 +15,15 @@ TUNE_KEYS = ("temperature", "top_p", "top_k", "repetition_penalty", "presence_pe
 
 TUNE_PRESETS: dict[str, dict[str, float | int]] = {
     # Code models: deterministic sampling, no loops.
+    # presence_penalty stays 0.0: any positive value penalises tokens that
+    # must repeat (identifiers, quoting, array elements) and pushes the model
+    # into wrong synonyms.
     "code": {
         "temperature": 0.2,
         "top_p": 0.95,
         "top_k": 20,
         "repetition_penalty": 1.05,
-        "presence_penalty": 1.0,
+        "presence_penalty": 0.0,
     },
     # Reasoning / thinking models.
     "reasoning": {
@@ -28,15 +31,16 @@ TUNE_PRESETS: dict[str, dict[str, float | int]] = {
         "top_p": 0.95,
         "top_k": 20,
         "repetition_penalty": 1.0,
-        "presence_penalty": 1.0,
+        "presence_penalty": 0.0,
     },
-    # Everything else: matches DEFAULT_MODEL_CHAT_SETTINGS.
+    # Everything else: matches DEFAULT_MODEL_CHAT_SETTINGS except
+    # presence_penalty, which defaults to 0.0 here on purpose.
     "instruct": {
         "temperature": 0.7,
         "top_p": 0.8,
         "top_k": 20,
         "repetition_penalty": 1.0,
-        "presence_penalty": 1.5,
+        "presence_penalty": 0.0,
     },
 }
 
