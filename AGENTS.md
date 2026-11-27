@@ -157,6 +157,8 @@ PRs must include:
 Session work is tracked on the local board (`kanvas.json`, CLI in `.agents/skills/kanvas/`).
 
 - At the start of every session: confirm the board server is up (`o2ctl services ls | grep kanvas`, else start it as the `kanvas-board` service or run `python3 .agents/skills/kanvas/kanvas.py serve`), then run `status`.
+- Keep the `kanvas-watch` service running (`/tmp/kanvas-watch.sh`): it announces every board change, so human approvals arrive as notifications. Re-create it if it is gone.
+- Run `status` before answering anything that may depend on the board: never assume its state from earlier turns.
 - Always report the tasks currently in `proposed`: they wait for the human to approve them in the board. Re-report any still pending when the session resumes.
 - Never work on a `proposed` task. Only `todo`, `ready` and `doing` tasks are actionable; the board — not the conversation — is the approval.
 - Marking tasks done, approving proposals and changing approved tasks belong to the human.
