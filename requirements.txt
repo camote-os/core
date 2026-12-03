@@ -3,4 +3,4 @@ uvicorn[standard]>=0.30.0,<1.0.0
 httpx>=0.27.0,<1.0.0
 psutil>=6.0.0,<7.0.0
 PyYAML>=6.0.2,<7.0.0
-potato-inferno @ git+https://github.com/manuti/inferno.git@2208547e0ebab8e7728a480a2c2c9e123dacc8f3
+camote-inferno @ git+https://github.com/camote-os/inferno.git@19543816497850b1529c6decbe74ef22c8c2b8b1
