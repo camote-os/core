@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# potatoctl — Potato OS management CLI
+# camotectl — Camote OS management CLI
 set -euo pipefail
 
-POTATO_URL="${POTATO_URL:-http://potato.local}"
-POTATO_SERVICE="${POTATO_SERVICE:-potato}"
+CAMOTE_URL="${CAMOTE_URL:-http://camote.local}"
+CAMOTE_SERVICE="${CAMOTE_SERVICE:-camote}"
 
 _usage() {
   cat >&2 <<EOF
-Usage: potatoctl <command> [args]
+Usage: camotectl <command> [args]
 
 Commands:
-  doctor              Check Potato OS health (service, API, model)
+  doctor              Check Camote OS health (service, API, model)
   logs [api|llm|all]  Stream logs (default: api)
   status              Show human-readable status summary
-  restart             Restart the potato service
+  restart             Restart the camote service
   bench [prompt] [n]  Timed generation + snapshot → Markdown benchmark row
 EOF
   exit 1
@@ -29,19 +29,19 @@ _check() {
 }
 
 cmd_doctor() {
-  printf 'Potato OS — doctor\n\n'
+  printf 'Camote OS — doctor\n\n'
 
   # 1. systemd service
-  if systemctl is-active --quiet "$POTATO_SERVICE" 2>/dev/null; then
-    _check "Service ($POTATO_SERVICE)" true
+  if systemctl is-active --quiet "$CAMOTE_SERVICE" 2>/dev/null; then
+    _check "Service ($CAMOTE_SERVICE)" true
   else
-    _check "Service ($POTATO_SERVICE)" false "run: sudo systemctl start $POTATO_SERVICE"
+    _check "Service ($CAMOTE_SERVICE)" false "run: sudo systemctl start $CAMOTE_SERVICE"
   fi
 
   # 2. API reachable
   local status_json
-  if status_json="$(curl -sf --max-time 5 "$POTATO_URL/status" 2>/dev/null)"; then
-    _check "API ($POTATO_URL/status)" true
+  if status_json="$(curl -sf --max-time 5 "$CAMOTE_URL/status" 2>/dev/null)"; then
+    _check "API ($CAMOTE_URL/status)" true
 
     # 3. State
     local state
@@ -66,7 +66,7 @@ cmd_doctor() {
     version="$(printf '%s' "$status_json" | python3 -c "import json,sys; print(json.load(sys.stdin).get('update',{}).get('current_version','?'))" 2>/dev/null || echo '?')"
     printf '\n  Version: %s\n' "$version"
   else
-    _check "API ($POTATO_URL/status)" false "is potato.local reachable?"
+    _check "API ($CAMOTE_URL/status)" false "is camote.local reachable?"
   fi
 
   printf '\n'
@@ -76,13 +76,13 @@ cmd_logs() {
   local target="${1:-api}"
   case "$target" in
     api|all)
-      exec journalctl -u "$POTATO_SERVICE" -f -n 100
+      exec journalctl -u "$CAMOTE_SERVICE" -f -n 100
       ;;
     llm)
-      exec journalctl -u "$POTATO_SERVICE" -f -n 100 --grep="llama"
+      exec journalctl -u "$CAMOTE_SERVICE" -f -n 100 --grep="llama"
       ;;
     model)
-      exec journalctl -u "$POTATO_SERVICE" -f -n 100 --grep="model"
+      exec journalctl -u "$CAMOTE_SERVICE" -f -n 100 --grep="model"
       ;;
     *)
       printf 'Unknown log target: %s\nValid: api, llm, model, all\n' "$target" >&2
@@ -92,7 +92,7 @@ cmd_logs() {
 }
 
 cmd_status() {
-  python3 - "$POTATO_URL" <<'PYEOF'
+  python3 - "$CAMOTE_URL" <<'PYEOF'
 import json, sys, urllib.request
 
 base = sys.argv[1]
@@ -135,7 +135,7 @@ def fmt_bytes(b):
         b /= 1024
     return f"{b:.1f}TB"
 
-print(f"Potato OS v{version}  —  {device}")
+print(f"Camote OS v{version}  —  {device}")
 print(f"{'='*50}")
 print(f"  State:      {state}")
 print(f"  Model:      {model_name}")
@@ -190,8 +190,8 @@ PYEOF
 }
 
 cmd_restart() {
-  printf 'Restarting %s...\n' "$POTATO_SERVICE"
-  sudo systemctl restart "$POTATO_SERVICE"
+  printf 'Restarting %s...\n' "$CAMOTE_SERVICE"
+  sudo systemctl restart "$CAMOTE_SERVICE"
   printf 'Done.\n'
 }
 
@@ -201,7 +201,7 @@ cmd_restart() {
 cmd_bench() {
   local prompt="${1:-Explain quantum computing in three short sentences.}"
   local max_tokens="${2:-128}"
-  python3 - "$POTATO_URL" "$prompt" "$max_tokens" <<'PYEOF'
+  python3 - "$CAMOTE_URL" "$prompt" "$max_tokens" <<'PYEOF'
 import json, sys, time, urllib.request
 
 base, prompt, max_tokens = sys.argv[1], sys.argv[2], int(sys.argv[3])

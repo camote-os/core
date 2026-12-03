@@ -1,6 +1,6 @@
 # Memory Behavior and Diagnostics on Raspberry Pi 5
 
-How Potato OS measures and displays memory usage, and why the numbers might not match what you'd expect from `free` or `htop`.
+How Camote OS measures and displays memory usage, and why the numbers might not match what you'd expect from `free` or `htop`.
 
 ## Why RAM usage looks weird on Pi
 

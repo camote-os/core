@@ -38,7 +38,7 @@ if [ ! -f "${MNN_SRC}/CMakeLists.txt" ]; then
   echo "ERROR: MNN source not found at ${MNN_SRC}/CMakeLists.txt" >&2
   echo "Clone and rsync MNN first:" >&2
   echo "  git clone --depth 1 https://github.com/alibaba/MNN.git /tmp/mnn-src" >&2
-  echo "  sshpass -e rsync -az --delete --exclude .git /tmp/mnn-src/ pi@potato.local:/tmp/mnn/" >&2
+  echo "  sshpass -e rsync -az --delete --exclude .git /tmp/mnn-src/ pi@camote.local:/tmp/mnn/" >&2
   exit 1
 fi
 

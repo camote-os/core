@@ -208,7 +208,7 @@ def test_build_update_status_populated_from_state(runtime):
         "current_version": TEST_OLDER_VERSION,
         "latest_version": TEST_NEWER_VERSION,
         "release_notes": "Bug fixes",
-        "release_url": f"https://github.com/potato-os/core/releases/tag/v{TEST_NEWER_VERSION}",
+        "release_url": f"https://github.com/camote-os/core/releases/tag/v{TEST_NEWER_VERSION}",
         "tarball_url": None,
         "checked_at_unix": 1711000000,
         "error": None,
@@ -338,11 +338,11 @@ async def test_check_for_update_writes_state_on_success(runtime):
                 json={
                     "tag_name": f"v{TEST_NEWER_VERSION}",
                     "body": "Release notes here",
-                    "html_url": f"https://github.com/potato-os/core/releases/tag/v{TEST_NEWER_VERSION}",
+                    "html_url": f"https://github.com/camote-os/core/releases/tag/v{TEST_NEWER_VERSION}",
                     "assets": [
                         {
-                            "name": f"potato-os-{TEST_NEWER_VERSION}.tar.gz",
-                            "browser_download_url": f"https://github.com/potato-os/core/releases/download/v{TEST_NEWER_VERSION}/potato-os-{TEST_NEWER_VERSION}.tar.gz",
+                            "name": f"camote-os-{TEST_NEWER_VERSION}.tar.gz",
+                            "browser_download_url": f"https://github.com/camote-os/core/releases/download/v{TEST_NEWER_VERSION}/camote-os-{TEST_NEWER_VERSION}.tar.gz",
                         }
                     ],
                 },
@@ -368,7 +368,7 @@ async def test_check_for_update_not_available_when_same_version(runtime, monkeyp
                 json={
                     "tag_name": f"v{TEST_NEWER_VERSION}",
                     "body": "",
-                    "html_url": f"https://github.com/potato-os/core/releases/tag/v{TEST_NEWER_VERSION}",
+                    "html_url": f"https://github.com/camote-os/core/releases/tag/v{TEST_NEWER_VERSION}",
                     "assets": [],
                 },
             )
@@ -447,10 +447,10 @@ async def test_check_for_update_extracts_tarball_url(runtime):
                 json={
                     "tag_name": "v0.5.0",
                     "body": "",
-                    "html_url": "https://github.com/potato-os/core/releases/tag/v0.5.0",
+                    "html_url": "https://github.com/camote-os/core/releases/tag/v0.5.0",
                     "assets": [
                         {
-                            "name": "potato-os-0.5.0.tar.gz",
+                            "name": "camote-os-0.5.0.tar.gz",
                             "browser_download_url": "https://example.com/tarball.tar.gz",
                         }
                     ],
@@ -472,7 +472,7 @@ async def test_check_for_update_ignores_non_ota_tarball(runtime):
                 json={
                     "tag_name": "v0.5.0",
                     "body": "",
-                    "html_url": "https://github.com/potato-os/core/releases/tag/v0.5.0",
+                    "html_url": "https://github.com/camote-os/core/releases/tag/v0.5.0",
                     "assets": [
                         {
                             "name": "ik_llama-abc12345-pi5-opt.tar.gz",
@@ -497,14 +497,14 @@ async def test_check_for_update_picks_ota_over_runtime_tarball(runtime):
                 json={
                     "tag_name": "v0.5.0",
                     "body": "",
-                    "html_url": "https://github.com/potato-os/core/releases/tag/v0.5.0",
+                    "html_url": "https://github.com/camote-os/core/releases/tag/v0.5.0",
                     "assets": [
                         {
                             "name": "ik_llama-abc12345-pi5-opt.tar.gz",
                             "browser_download_url": "https://example.com/runtime.tar.gz",
                         },
                         {
-                            "name": "potato-os-0.5.0.tar.gz",
+                            "name": "camote-os-0.5.0.tar.gz",
                             "browser_download_url": "https://example.com/ota.tar.gz",
                         },
                     ],
@@ -535,10 +535,10 @@ async def test_check_for_update_preserves_execution_state(runtime):
                 json={
                     "tag_name": "v0.6.0",
                     "body": "new notes",
-                    "html_url": "https://github.com/potato-os/core/releases/tag/v0.6.0",
+                    "html_url": "https://github.com/camote-os/core/releases/tag/v0.6.0",
                     "assets": [
                         {
-                            "name": "potato-os-0.6.0.tar.gz",
+                            "name": "camote-os-0.6.0.tar.gz",
                             "browser_download_url": "https://example.com/ota.tar.gz",
                         }
                     ],
@@ -995,8 +995,8 @@ async def test_download_release_tarball_raises_on_http_error(runtime):
 @pytest.mark.anyio
 async def test_extract_tarball_creates_expected_dirs(tmp_path):
     tarball_data = _make_tarball_bytes({
-        "potato-os-0.5.0/core/main.py": "print('hello')",
-        "potato-os-0.5.0/bin/run.sh": "#!/bin/bash",
+        "camote-os-0.5.0/core/main.py": "print('hello')",
+        "camote-os-0.5.0/bin/run.sh": "#!/bin/bash",
     })
     tarball_path = tmp_path / "update.tar.gz"
     tarball_path.write_bytes(tarball_data)
@@ -1004,8 +1004,8 @@ async def test_extract_tarball_creates_expected_dirs(tmp_path):
     dest = tmp_path / "extracted"
     await extract_tarball(tarball_path, dest)
 
-    assert (dest / "potato-os-0.5.0" / "core" / "main.py").exists()
-    assert (dest / "potato-os-0.5.0" / "bin" / "run.sh").exists()
+    assert (dest / "camote-os-0.5.0" / "core" / "main.py").exists()
+    assert (dest / "camote-os-0.5.0" / "bin" / "run.sh").exists()
 
 
 @pytest.mark.anyio
@@ -1024,7 +1024,7 @@ async def test_extract_tarball_raises_on_corrupt(tmp_path):
 
 @pytest.mark.anyio
 async def test_apply_staged_update_copies_app_and_bin(runtime):
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
     (staged / "bin").mkdir(parents=True)
@@ -1042,7 +1042,7 @@ async def test_apply_staged_update_copies_app_and_bin(runtime):
 
 @pytest.mark.anyio
 async def test_apply_staged_update_sets_executable_bits(runtime):
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# app")
     (staged / "bin").mkdir(parents=True)
@@ -1056,7 +1056,7 @@ async def test_apply_staged_update_sets_executable_bits(runtime):
 
 @pytest.mark.anyio
 async def test_apply_staged_update_skips_state_dir(runtime):
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new")
 
@@ -1073,7 +1073,7 @@ async def test_apply_staged_update_skips_state_dir(runtime):
 @pytest.mark.anyio
 async def test_apply_staged_update_handles_single_subdir_layout(runtime):
     staged = staging_dir(runtime) / "extracted"
-    inner = staged / "potato-os-0.5.0"
+    inner = staged / "camote-os-0.5.0"
     (inner / "core").mkdir(parents=True)
     (inner / "core" / "main.py").write_text("# new")
 
@@ -1094,7 +1094,7 @@ async def test_apply_staged_update_raises_on_missing_app_dir(runtime):
 
 @pytest.mark.anyio
 async def test_apply_staged_update_copies_requirements_txt(runtime):
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new")
     (staged / "requirements.txt").write_text("httpx>=0.27\nfastapi>=0.111\n")
@@ -1108,7 +1108,7 @@ async def test_apply_staged_update_copies_requirements_txt(runtime):
 
 @pytest.mark.anyio
 async def test_apply_staged_update_runs_litert_provisioning(runtime, monkeypatch):
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new")
     calls = 0
@@ -1136,7 +1136,7 @@ async def test_apply_staged_update_restores_on_pip_failure(runtime, monkeypatch)
     (runtime.base_dir / "bin" / "run.sh").write_text("#!/bin/bash\necho old")
 
     # Set up staged new content
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
     (staged / "bin").mkdir(parents=True)
@@ -1165,7 +1165,7 @@ async def test_apply_staged_update_restores_on_copy_failure(runtime, monkeypatch
     (runtime.base_dir / "core").mkdir(parents=True, exist_ok=True)
     (runtime.base_dir / "core" / "main.py").write_text("# old version")
 
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
 
@@ -1308,7 +1308,7 @@ async def test_apply_staged_update_repairs_ownership_drift(runtime, monkeypatch)
     import subprocess as subprocess_mod
 
     # Set up staged content
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
     (staged / "bin").mkdir(parents=True)
@@ -1349,7 +1349,7 @@ async def test_apply_staged_update_fails_early_on_unwritable_target(runtime, mon
     """Apply fails early with actionable message when repair is unavailable."""
     import subprocess as subprocess_mod
 
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
 
@@ -1385,7 +1385,7 @@ async def test_apply_staged_update_skips_repair_when_writable(runtime, monkeypat
     """Apply does not attempt sudo chown when target is already writable."""
     import subprocess as subprocess_mod
 
-    staged = staging_dir(runtime) / "extracted" / "potato-os-0.5.0"
+    staged = staging_dir(runtime) / "extracted" / "camote-os-0.5.0"
     (staged / "core").mkdir(parents=True)
     (staged / "core" / "main.py").write_text("# new version")
 
@@ -1431,7 +1431,7 @@ async def test_signal_service_restart_uses_reset_service(runtime, monkeypatch):
     await signal_service_restart(runtime)
 
     assert len(calls) == 1
-    assert "potato-runtime-reset.service" in calls[0]
+    assert "camote-runtime-reset.service" in calls[0]
     assert "start" in calls[0]
     assert "restart" not in calls[0]
 

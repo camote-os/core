@@ -218,7 +218,7 @@ test("product chat requests still stream when saved model settings say stream fa
 
 test("settings move into a modal, runtime monitor is expanded by default, and deep thinking is removed", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("potato_settings_v2", JSON.stringify({
+    localStorage.setItem("camote_settings_v2", JSON.stringify({
       theme: "dark",
     }));
   });

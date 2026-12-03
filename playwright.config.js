@@ -24,12 +24,12 @@ module.exports = defineConfig({
   },
   webServer: {
     command: [
-      "POTATO_ENABLE_ORCHESTRATOR=0",
-      "POTATO_CHAT_BACKEND=fake",
-      "POTATO_ALLOW_FAKE_FALLBACK=1",
-      "POTATO_TEST_MODE=1",
-      "POTATO_FAKE_PREFILL_DELAY_MS=1800",
-      "POTATO_FAKE_STREAM_CHUNK_DELAY_MS=35",
+      "CAMOTE_ENABLE_ORCHESTRATOR=0",
+      "CAMOTE_CHAT_BACKEND=fake",
+      "CAMOTE_ALLOW_FAKE_FALLBACK=1",
+      "CAMOTE_TEST_MODE=1",
+      "CAMOTE_FAKE_PREFILL_DELAY_MS=1800",
+      "CAMOTE_FAKE_STREAM_CHUNK_DELAY_MS=35",
       `${process.env.CI ? "python" : ".venv/bin/python"} -m uvicorn core.main:app --host 127.0.0.1 --port 1983`
     ].join(" "),
     url: "http://127.0.0.1:1983/",

@@ -1,27 +1,29 @@
-# Potato OS
+# Camote OS
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Experimental Raspberry Pi Linux mod with optimised local LLM inference. Runs quantised models on-device with a browser chat UI — no cloud, no GPU, just a Pi.
 
-![Potato OS Raspberry Pi next to a real potato](docs/assets/potato_os_next_to_a_real_spud.jpg)
+Camote OS is a continuation of [Potato OS](https://github.com/potato-os/core), which is no longer actively developed. It keeps that project's git history.
 
-*Potato sold separately.*
+![Camote OS Raspberry Pi next to a real camote](docs/assets/camote_os_next_to_a_real_spud.jpg)
+
+*Camote sold separately.*
 
 **Supports Raspberry Pi 5 (8 GB / 16 GB) and Raspberry Pi 4 (8 GB).** Pi 5 is the recommended target (~8 tok/sec). Pi 4 works but expect roughly 1/4 of the speed.
 
 ## Qwen3-30B-A3B running on a Pi 5 (8 GB) with an SSD — slightly throttling.
 
-<p align="center"><img src="docs/assets/demo-chat.gif" alt="Potato OS demo — Qwen3-30B running on Raspberry Pi 5" width="100%"></p>
+<p align="center"><img src="docs/assets/demo-chat.gif" alt="Camote OS demo — Qwen3-30B running on Raspberry Pi 5" width="100%"></p>
 
 **Runtime:** [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) (IQK-optimised, Pi 5) + upstream [llama.cpp](https://github.com/ggerganov/llama.cpp) (Pi 4 / Pi 5) | **Default model:** Qwen3.5-2B (Pi 5), Qwen3.5-0.8B (Pi 4)
 
 ## Install (recommended)
 
-1. Download the latest SD card image from [Releases](https://github.com/potato-os/core/releases)
+1. Download the latest SD card image from [Releases](https://github.com/camote-os/core/releases)
 2. Flash it to a microSD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
 3. Insert the card, power on the Pi, and wait for first boot to complete
-4. Open `http://potato.local` in a browser
+4. Open `http://camote.local` in a browser
 
 A starter model downloads automatically on first boot (~1.8 GB on Pi 5, ~0.5 GB on Pi 4). Chat is ready once the download finishes and the status shows CONNECTED.
 
@@ -47,7 +49,7 @@ The standout: **30B-parameter Qwen3-30B-A3B** (mixture-of-experts, only 3B activ
 
 ## MVP status
 
-Potato OS is an early release meant for testing and tinkering, not production use.
+Camote OS is an early release meant for testing and tinkering, not production use.
 
 ### What works
 
@@ -56,49 +58,49 @@ Potato OS is an early release meant for testing and tinkering, not production us
 - Multi-chat sessions (persisted in your browser)
 - Model management — download by URL, upload, delete, switch active model, with on-disk size shown per model
 - HuggingFace token support — download gated/private models with an `hf_*` token (stored in a 0600 file, never in logs or API responses)
-- Concurrent request queuing — a bounded inference queue lets a few requests wait their turn instead of failing immediately; only requests beyond the limit get a 429 (configurable via `POTATO_INFERENCE_MAX_QUEUE`, default 3)
+- Concurrent request queuing — a bounded inference queue lets a few requests wait their turn instead of failing immediately; only requests beyond the limit get a 429 (configurable via `CAMOTE_INFERENCE_MAX_QUEUE`, default 3)
 - Multilingual UI — English, Spanish, French and Portuguese out of the box; switch from the Settings language picker. Community-extensible via a single JSON file per language (see `docs/i18n.md`)
 - System monitoring — CPU, GPU, temperature, memory (available, not just free), storage, power draw, with a live thermal-throttling warning during inference
 - Dual inference runtime — ik_llama (Pi 5 default) and upstream llama.cpp (Pi 4 default, Pi 5 fallback)
 - OpenAI-compatible API — `GET /v1/models` and `POST /v1/chat/completions`
-- `potatoctl` management CLI — health check, logs, status, restart
+- `camotectl` management CLI — health check, logs, status, restart
 - In-place OTA updates — check for and install new releases from the portal (**Check for update**), with a staged backup and automatic rollback on failure (see `docs/ota-releases.md`, `docs/recovery.md`)
 
 Reflashing is still supported (and the surest way to reset a device), but it is no longer the only upgrade path.
 
 ## Deploying changes without reflashing
 
-If you already have a Potato OS installation you can push updates over SSH:
+If you already have a Camote OS installation you can push updates over SSH:
 
 ```bash
 # From the root of your local clone
 # Create destination directories first, then sync
-ssh <user>@potato.local "mkdir -p /tmp/potato_update/core /tmp/potato_update/bin /tmp/potato_update/apps"
+ssh <user>@camote.local "mkdir -p /tmp/camote_update/core /tmp/camote_update/bin /tmp/camote_update/apps"
 
-rsync -av --no-group core/ <user>@potato.local:/tmp/potato_update/core/
-rsync -av --no-group bin/  <user>@potato.local:/tmp/potato_update/bin/
-rsync -av --no-group apps/ <user>@potato.local:/tmp/potato_update/apps/
+rsync -av --no-group core/ <user>@camote.local:/tmp/camote_update/core/
+rsync -av --no-group bin/  <user>@camote.local:/tmp/camote_update/bin/
+rsync -av --no-group apps/ <user>@camote.local:/tmp/camote_update/apps/
 
 # On the Pi (SSH in, or chain with &&)
-sudo cp -r /tmp/potato_update/core/* /opt/potato/core/
-sudo cp -r /tmp/potato_update/bin/*  /opt/potato/bin/
-sudo cp -r /tmp/potato_update/apps/* /opt/potato/apps/
-sudo chown -R potato:potato /opt/potato/
-sudo systemctl restart potato
+sudo cp -r /tmp/camote_update/core/* /opt/camote/core/
+sudo cp -r /tmp/camote_update/bin/*  /opt/camote/bin/
+sudo cp -r /tmp/camote_update/apps/* /opt/camote/apps/
+sudo chown -R camote:camote /opt/camote/
+sudo systemctl restart camote
 ```
 
-`potatoctl` is available on your PATH out of the box — the installer and image
-symlink it into `/usr/local/bin`, so `potatoctl doctor` works from anywhere on
+`camotectl` is available on your PATH out of the box — the installer and image
+symlink it into `/usr/local/bin`, so `camotectl doctor` works from anywhere on
 the Pi with no extra setup. (If you deployed an older build, you can still add
-`/opt/potato/bin` to your PATH manually:
-`echo 'export PATH="/opt/potato/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc`.)
+`/opt/camote/bin` to your PATH manually:
+`echo 'export PATH="/opt/camote/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc`.)
 
 ## Recovery and rollback
 
 Need to back out or recover from a failed setup? See [docs/recovery.md](docs/recovery.md) for the practical rollback paths for:
 
 - restoring a previous Raspberry Pi OS or other system image
-- reflashing to a newer Potato OS image
+- reflashing to a newer Camote OS image
 
 ---
 
@@ -114,14 +116,14 @@ make test-ui    # Playwright only
 make image      # build SD card image
 ```
 
-### potatoctl (on the Pi)
+### camotectl (on the Pi)
 
 ```bash
-potatoctl doctor          # health check — service, API, model, version
-potatoctl logs api        # stream service logs (also: llm, model, all)
-potatoctl status          # full JSON status from the API
-potatoctl restart         # restart the potato service
-potatoctl bench           # timed generation + snapshot → benchmark row
+camotectl doctor          # health check — service, API, model, version
+camotectl logs api        # stream service logs (also: llm, model, all)
+camotectl status          # full JSON status from the API
+camotectl restart         # restart the camote service
+camotectl bench           # timed generation + snapshot → benchmark row
 ```
 
 Benchmark methodology, the standard results schema, and published reports live
@@ -130,9 +132,9 @@ in [`docs/benchmarks/`](docs/benchmarks/README.md).
 ### API endpoints
 
 ```bash
-GET  http://potato.local/v1/models            # list available models (OpenAI-compatible)
-POST http://potato.local/v1/chat/completions  # chat completions (streaming supported)
-GET  http://potato.local/status               # full system status
+GET  http://camote.local/v1/models            # list available models (OpenAI-compatible)
+POST http://camote.local/v1/chat/completions  # chat completions (streaming supported)
+GET  http://camote.local/status               # full system status
 ```
 
 Beyond these, the portal drives a large `POST /internal/*` admin surface
@@ -141,17 +143,17 @@ update) and a `GET /logs` stream, plus a **web terminal** at `WS /ws/terminal`
 that opens a *restricted* diagnostic shell (a small command allowlist — use SSH
 for a full shell).
 
-> **Security note.** These endpoints have no user login: Potato OS assumes a
-> trusted LAN, so anyone who can reach `potato.local` can manage models, restart
+> **Security note.** These endpoints have no user login: Camote OS assumes a
+> trusted LAN, so anyone who can reach `camote.local` can manage models, restart
 > the runtime, and read logs. It does defend the browser trust boundary — a
 > `Host` allowlist blocks DNS-rebinding, `/internal/*` mutations require a
 > same-origin header (CSRF), and the web terminal is a restricted shell rather
 > than root — but it is **not** hardened against a malicious device already on
 > your LAN. Don't expose the portal to untrusted networks or the internet. To
 > reach it through a custom hostname or public address, set
-> `POTATO_ALLOWED_HOSTS` (comma-separated) so the `Host` guard accepts it.
+> `CAMOTE_ALLOWED_HOSTS` (comma-separated) so the `Host` guard accepts it.
 > HTTP is the default; opt into HTTPS with a self-signed cert via
-> `POTATO_TLS=1` at install — see [docs/tls.md](docs/tls.md).
+> `CAMOTE_TLS=1` at install — see [docs/tls.md](docs/tls.md).
 
 ---
 
@@ -168,7 +170,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 npm install
 npx playwright install chromium
-POTATO_ENABLE_ORCHESTRATOR=0 .venv/bin/python -m uvicorn core.main:app --host 0.0.0.0 --port 1983
+CAMOTE_ENABLE_ORCHESTRATOR=0 .venv/bin/python -m uvicorn core.main:app --host 0.0.0.0 --port 1983
 ```
 
 Or with Make:
@@ -223,7 +225,7 @@ Runtimes are built on the Pi (aarch64, no cross-compilation). From your Mac:
 ./bin/build_and_publish_remote.sh --family ik_llama
 ```
 
-This SSHs to `potato.local` (default: `pi`/`raspberry`), clones latest source, builds, and syncs the binaries back. Use `--publish` to upload tarballs to GitHub Releases.
+This SSHs to `camote.local` (default: `pi`/`raspberry`), clones latest source, builds, and syncs the binaries back. Use `--publish` to upload tarballs to GitHub Releases.
 
 Or build directly on the Pi:
 
@@ -231,15 +233,15 @@ Or build directly on the Pi:
 ./bin/build_llama_runtime.sh --family both --fetch --clean
 ```
 
-Published runtimes are available at [GitHub Releases](https://github.com/potato-os/core/releases). Fresh installs auto-download when no local build is present:
+Published runtimes are available at [GitHub Releases](https://github.com/camote-os/core/releases). Fresh installs auto-download when no local build is present:
 
 ```bash
-POTATO_LLAMA_RELEASE_AUTO=1 ./bin/install_dev.sh
+CAMOTE_LLAMA_RELEASE_AUTO=1 ./bin/install_dev.sh
 ```
 
 ### SD card images
 
-Build a flashable Potato OS image from macOS:
+Build a flashable Camote OS image from macOS:
 
 ```bash
 ./bin/build_local_image.sh --setup-docker
@@ -249,8 +251,8 @@ See [Building Images](docs/building-images.md) for prerequisites, variants, flas
 
 ### Project
 
-- Active board: [github.com/orgs/potato-os/projects/1](https://github.com/orgs/potato-os/projects/1)
-- Defaults: hostname `potato`, SSH `pi`/`raspberry`
+- Active board: [github.com/orgs/camote-os/projects/1](https://github.com/orgs/camote-os/projects/1)
+- Defaults: hostname `camote`, SSH `pi`/`raspberry`
 
 ## License
 

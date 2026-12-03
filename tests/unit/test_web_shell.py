@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-_WRAPPER = Path(__file__).parent.parent.parent / "bin" / "potato-web-shell"
+_WRAPPER = Path(__file__).parent.parent.parent / "bin" / "camote-web-shell"
 _DENY = "Not allowed. Try in a SSH session instead of web terminal."
 
 
@@ -20,8 +20,8 @@ def _run(script: str) -> str:
 
 
 def test_allowed_command_runs():
-    out = _run("echo potato-canary\nexit\n")
-    assert "potato-canary" in out
+    out = _run("echo camote-canary\nexit\n")
+    assert "camote-canary" in out
 
 
 def test_forbidden_command_is_denied():

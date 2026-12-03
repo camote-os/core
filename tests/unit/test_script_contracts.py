@@ -47,35 +47,35 @@ def test_start_llama_does_not_override_ctx_size_for_a3b():
 def test_run_script_defaults_to_llama_backend_without_fake_fallback():
     script = Path("bin/run.sh").read_text(encoding="utf-8")
 
-    assert 'POTATO_CHAT_BACKEND="${POTATO_CHAT_BACKEND:-llama}"' in script
-    assert 'POTATO_ALLOW_FAKE_FALLBACK="${POTATO_ALLOW_FAKE_FALLBACK:-0}"' in script
-    assert 'POTATO_CHAT_BACKEND="${POTATO_CHAT_BACKEND:-auto}"' not in script
+    assert 'CAMOTE_CHAT_BACKEND="${CAMOTE_CHAT_BACKEND:-llama}"' in script
+    assert 'CAMOTE_ALLOW_FAKE_FALLBACK="${CAMOTE_ALLOW_FAKE_FALLBACK:-0}"' in script
+    assert 'CAMOTE_CHAT_BACKEND="${CAMOTE_CHAT_BACKEND:-auto}"' not in script
 
 
-def test_potato_service_points_to_run_script():
-    unit_file = Path("systemd/potato.service").read_text(encoding="utf-8")
+def test_camote_service_points_to_run_script():
+    unit_file = Path("systemd/camote.service").read_text(encoding="utf-8")
 
-    assert "User=potato" in unit_file
-    assert "ExecStart=/opt/potato/bin/run.sh" in unit_file
+    assert "User=camote" in unit_file
+    assert "ExecStart=/opt/camote/bin/run.sh" in unit_file
     assert "Restart=always" in unit_file
 
 
 def test_firstboot_service_avoids_repeating_setup():
-    unit_file = Path("systemd/potato-firstboot.service").read_text(encoding="utf-8")
+    unit_file = Path("systemd/camote-firstboot.service").read_text(encoding="utf-8")
 
-    assert "ConditionPathExists=!/opt/potato/state/firstboot.done" in unit_file
-    assert "ExecStart=/opt/potato/bin/firstboot.sh" in unit_file
+    assert "ConditionPathExists=!/opt/camote/state/firstboot.done" in unit_file
+    assert "ExecStart=/opt/camote/bin/firstboot.sh" in unit_file
 
 
 def test_uninstall_script_targets_pi_runtime_only():
     script = Path("bin/uninstall_dev.sh").read_text(encoding="utf-8")
 
-    assert "systemctl disable --now potato.service potato-firstboot.service potato-runtime-reset.service" in script
-    assert "rm -f /etc/systemd/system/potato.service /etc/systemd/system/potato-firstboot.service /etc/systemd/system/potato-runtime-reset.service" in script
-    assert "rm -f /etc/sudoers.d/potato-runtime-reset" in script
-    assert "rm -rf \"${TARGET_ROOT}\" /tmp/potato-os" in script
-    assert "userdel \"${POTATO_USER}\"" in script
-    assert "groupdel \"${POTATO_GROUP}\"" in script
+    assert "systemctl disable --now camote.service camote-firstboot.service camote-runtime-reset.service" in script
+    assert "rm -f /etc/systemd/system/camote.service /etc/systemd/system/camote-firstboot.service /etc/systemd/system/camote-runtime-reset.service" in script
+    assert "rm -f /etc/sudoers.d/camote-runtime-reset" in script
+    assert "rm -rf \"${TARGET_ROOT}\" /tmp/camote-os" in script
+    assert "userdel \"${CAMOTE_USER}\"" in script
+    assert "groupdel \"${CAMOTE_GROUP}\"" in script
 
 
 def test_smoke_script_retries_connection_refused():
@@ -126,32 +126,32 @@ def test_seed_mode_pi_script_validates_deterministic_seed_behavior():
     assert "Deterministic outputs diverged for seed" in script
     assert "random output:" in script
     assert "PI_HOST_MDNS" in script
-    assert "potato.local" in script
+    assert "camote.local" in script
 
 
 def test_install_script_uses_reference_llama_bundle_sync():
     script = Path("bin/install_dev.sh").read_text(encoding="utf-8")
 
     assert "references/old_reference_design/llama_cpp_binary" in script
-    assert "POTATO_LLAMA_BUNDLE_SRC" in script
-    assert "POTATO_LLAMA_RUNTIME_FAMILY" in script
+    assert "CAMOTE_LLAMA_BUNDLE_SRC" in script
+    assert "CAMOTE_LLAMA_RUNTIME_FAMILY" in script
     assert "runtimes/${LLAMA_RUNTIME_FAMILY}" in script
     assert "TARGET_ROOT}/llama" in script
     assert "apt-get install -y \\" in script
     assert "nginx \\" in script
-    assert "/etc/nginx/sites-available/potato" in script
+    assert "/etc/nginx/sites-available/camote" in script
     assert "systemctl enable avahi-daemon nginx" in script
     assert "usermod -a -G video" in script
-    assert 'POTATO_HOSTNAME="${POTATO_HOSTNAME:-potato}"' in script
-    assert 'POTATO_ENFORCE_HOSTNAME="${POTATO_ENFORCE_HOSTNAME:-1}"' in script
+    assert 'CAMOTE_HOSTNAME="${CAMOTE_HOSTNAME:-camote}"' in script
+    assert 'CAMOTE_ENFORCE_HOSTNAME="${CAMOTE_ENFORCE_HOSTNAME:-1}"' in script
     assert "hostnamectl set-hostname" in script
     assert '"127.0.1.1 " hostname ".local " hostname' in script
     assert "avahi-daemon.conf" in script
-    assert "host-name=${POTATO_HOSTNAME}" in script
+    assert "host-name=${CAMOTE_HOSTNAME}" in script
     assert "run_sudo cat /etc/hosts" in script
-    assert "potato-runtime-reset.service" in script
-    assert "/etc/sudoers.d/potato-runtime-reset" in script
-    assert "systemctl start --no-block potato-runtime-reset.service" in script
+    assert "camote-runtime-reset.service" in script
+    assert "/etc/sudoers.d/camote-runtime-reset" in script
+    assert "systemctl start --no-block camote-runtime-reset.service" in script
     assert "normalize_runtime_dir_permissions" in script
     assert 'if [ "${target_parent}" = "/opt" ]' in script
     assert "chmod 0755 /opt" in script
@@ -159,37 +159,37 @@ def test_install_script_uses_reference_llama_bundle_sync():
 
 def test_terminal_sudoers_is_scoped_to_the_restricted_web_shell():
     """The web terminal's sudoers grant must be limited to launching
-    bin/potato-web-shell — never `(pi) NOPASSWD: ALL`."""
+    bin/camote-web-shell — never `(pi) NOPASSWD: ALL`."""
     install = Path("bin/install_dev.sh").read_text(encoding="utf-8")
-    image = Path("image/stage-potato/00-potato/00-run.sh").read_text(encoding="utf-8")
+    image = Path("image/stage-camote/00-camote/00-run.sh").read_text(encoding="utf-8")
 
-    scoped = "potato ALL=(pi) NOPASSWD: /opt/potato/bin/potato-web-shell"
+    scoped = "camote ALL=(pi) NOPASSWD: /opt/camote/bin/camote-web-shell"
     for name, script in (("install_dev.sh", install), ("00-run.sh", image)):
         assert scoped in script, f"{name} must scope the terminal sudoers rule"
-        assert "potato ALL=(pi) NOPASSWD: ALL" not in script, (
+        assert "camote ALL=(pi) NOPASSWD: ALL" not in script, (
             f"{name} must not grant the terminal user unrestricted sudo"
         )
-        assert "potato-web-shell" in script
+        assert "camote-web-shell" in script
 
 
-def test_install_script_exposes_potatoctl_on_path():
-    """potatoctl must be runnable out of the box: executable + symlinked onto
+def test_install_script_exposes_camotectl_on_path():
+    """camotectl must be runnable out of the box: executable + symlinked onto
     the default PATH via /usr/local/bin."""
     script = Path("bin/install_dev.sh").read_text(encoding="utf-8")
 
-    assert 'run_sudo chmod +x "${TARGET_ROOT}/bin/potatoctl"' in script
-    assert 'run_sudo ln -sf "${TARGET_ROOT}/bin/potatoctl" /usr/local/bin/potatoctl' in script
+    assert 'run_sudo chmod +x "${TARGET_ROOT}/bin/camotectl"' in script
+    assert 'run_sudo ln -sf "${TARGET_ROOT}/bin/camotectl" /usr/local/bin/camotectl' in script
 
     uninstall = Path("bin/uninstall_dev.sh").read_text(encoding="utf-8")
-    assert "rm -f /usr/local/bin/potatoctl" in uninstall
+    assert "rm -f /usr/local/bin/camotectl" in uninstall
 
 
-def test_image_exposes_potatoctl_on_path():
-    """The image build must symlink potatoctl onto PATH in the rootfs too."""
-    run_script = Path("image/stage-potato/00-potato/00-run.sh").read_text(encoding="utf-8")
+def test_image_exposes_camotectl_on_path():
+    """The image build must symlink camotectl onto PATH in the rootfs too."""
+    run_script = Path("image/stage-camote/00-camote/00-run.sh").read_text(encoding="utf-8")
 
-    assert 'chmod +x "${ROOTFS_DIR}/opt/potato/bin/potatoctl"' in run_script
-    assert 'ln -sf /opt/potato/bin/potatoctl "${ROOTFS_DIR}/usr/local/bin/potatoctl"' in run_script
+    assert 'chmod +x "${ROOTFS_DIR}/opt/camote/bin/camotectl"' in run_script
+    assert 'ln -sf /opt/camote/bin/camotectl "${ROOTFS_DIR}/usr/local/bin/camotectl"' in run_script
 
 
 def test_ensure_model_validates_download_size_before_finalizing():
@@ -235,7 +235,7 @@ def test_ensure_model_keeps_hf_token_out_of_argv():
     assert "--config" in script
     assert 'HF_AUTH=(--config "${HF_CONFIG}")' in script
     # The token must NOT be interpolated into an -H argument.
-    assert "Bearer ${POTATO_HF_TOKEN}" not in script
+    assert "Bearer ${CAMOTE_HF_TOKEN}" not in script
     assert '-H "Authorization: Bearer' not in script
 
 
@@ -297,9 +297,9 @@ def test_orchestrator_allows_llama_restart_during_download():
 # ---------------------------------------------------------------------------
 
 
-def test_install_openclaw_checks_potato_prerequisite():
+def test_install_openclaw_checks_camote_prerequisite():
     script = Path("bin/install_openclaw.sh").read_text(encoding="utf-8")
-    assert "/opt/potato" in script
+    assert "/opt/camote" in script
 
 
 def test_install_openclaw_requires_root():
@@ -338,7 +338,7 @@ def test_install_openclaw_embeds_config_as_heredoc():
     # Should contain the config inline, not reference external files
     assert "openclaw.json" in script
     assert "127.0.0.1:1983/v1" in script
-    assert "potato/local" in script
+    assert "camote/local" in script
     assert "skipBootstrap" in script
     # Must NOT reference the openclaw/ directory
     assert 'cp "${REPO_ROOT}/openclaw/' not in script
@@ -347,10 +347,10 @@ def test_install_openclaw_embeds_config_as_heredoc():
 def test_install_openclaw_configurable_context_budget():
     """Context budget values must be overridable via env vars."""
     script = Path("bin/install_openclaw.sh").read_text(encoding="utf-8")
-    assert "POTATO_CONTEXT_WINDOW" in script
-    assert "POTATO_MAX_TOKENS" in script
-    assert "POTATO_BOOTSTRAP_MAX" in script
-    assert "POTATO_COMPACTION_RESERVE" in script
+    assert "CAMOTE_CONTEXT_WINDOW" in script
+    assert "CAMOTE_MAX_TOKENS" in script
+    assert "CAMOTE_BOOTSTRAP_MAX" in script
+    assert "CAMOTE_COMPACTION_RESERVE" in script
 
 
 def test_install_openclaw_dynamic_origins():
@@ -372,7 +372,7 @@ def test_install_openclaw_disables_all_skills():
 
 
 def test_install_openclaw_preserves_existing_config():
-    """Re-running the installer must not overwrite existing config but must migrate Potato fixes."""
+    """Re-running the installer must not overwrite existing config but must migrate Camote fixes."""
     script = Path("bin/install_openclaw.sh").read_text(encoding="utf-8")
     assert "openclaw.json" in script
     # Must check if config exists before writing
@@ -390,7 +390,7 @@ def test_origin_migration_adds_mdns_without_duplicating(tmp_path):
             "controlUi": {
                 "allowedOrigins": [
                     "http://localhost:18789",
-                    "http://potato:18789",
+                    "http://camote:18789",
                 ]
             }
         }
@@ -398,7 +398,7 @@ def test_origin_migration_adds_mdns_without_duplicating(tmp_path):
     config_path.write_text(json.dumps(config))
 
     # The origin migration uses sed — simulate it
-    origin = "http://potato.local:18789"
+    origin = "http://camote.local:18789"
     content = config_path.read_text()
     assert origin not in content
 
@@ -415,15 +415,15 @@ def test_origin_migration_adds_mdns_without_duplicating(tmp_path):
     assert content.count(origin) == 1
 
 
-def test_vision_migration_targets_only_potato_model(tmp_path):
+def test_vision_migration_targets_only_camote_model(tmp_path):
     """Run the actual migration logic against a sample config with multiple providers."""
     config = {
         "models": {
             "providers": {
-                "potato": {
+                "camote": {
                     "baseUrl": "http://127.0.0.1:1983/v1",
                     "models": [
-                        {"id": "local", "name": "Potato OS Local Model", "input": ["text"]},
+                        {"id": "local", "name": "Camote OS Local Model", "input": ["text"]},
                     ],
                 },
                 "custom": {
@@ -442,25 +442,25 @@ def test_vision_migration_targets_only_potato_model(tmp_path):
     migration = textwrap.dedent(f"""\
         import json
         cfg = json.load(open('{config_path}'))
-        models = cfg.get('models',{{}}).get('providers',{{}}).get('potato',{{}}).get('models',[])
-        potato_model = next((m for m in models if m.get('id') == 'local'), None)
-        if potato_model and potato_model.get('input') == ['text']:
-            potato_model['input'] = ['text', 'image']
+        models = cfg.get('models',{{}}).get('providers',{{}}).get('camote',{{}}).get('models',[])
+        camote_model = next((m for m in models if m.get('id') == 'local'), None)
+        if camote_model and camote_model.get('input') == ['text']:
+            camote_model['input'] = ['text', 'image']
             json.dump(cfg, open('{config_path}', 'w'), indent=2)
     """)
     subprocess.check_call(["python3", "-c", migration])
 
     result = json.loads(config_path.read_text())
-    # Potato model should be migrated
-    potato_models = result["models"]["providers"]["potato"]["models"]
-    assert potato_models[0]["input"] == ["text", "image"]
+    # Camote model should be migrated
+    camote_models = result["models"]["providers"]["camote"]["models"]
+    assert camote_models[0]["input"] == ["text", "image"]
     # Custom user model must NOT be touched
     custom_models = result["models"]["providers"]["custom"]["models"]
     assert custom_models[0]["input"] == ["text"]
 
 
 def test_install_openclaw_advertises_vision():
-    """Model input must include image for vision-capable Potato models."""
+    """Model input must include image for vision-capable Camote models."""
     script = Path("bin/install_openclaw.sh").read_text(encoding="utf-8")
     assert '"image"' in script
     assert '"text"' in script

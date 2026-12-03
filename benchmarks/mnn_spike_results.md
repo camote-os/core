@@ -10,7 +10,7 @@ Refs #24
 | Hardware | Raspberry Pi 5, 16GB LPDDR4X, BCM2712 |
 | CPU | 4× Cortex-A76 @ 2.4GHz (ARMv8.2-A: sdot, fp16; no i8mm, sve2, sme2) |
 | MNN version | 3.4.1 (commit 6b1db4c) |
-| IK runtime | ik_llama (installed at /opt/potato/llama/) |
+| IK runtime | ik_llama (installed at /opt/camote/llama/) |
 | MNN model | taobao-mnn/Qwen3.5-4B-MNN (4-bit HQQ, quant_block=64, embed/act=fp16) |
 | IK model 1 | [unsloth/Qwen3.5-4B-GGUF](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) Q4_K_M (2.6GB) — standard llama.cpp K-quant |
 | IK model 2 | ByteShape Qwen3-4B-Instruct-2507-Q5_K_S-4.74bpw.gguf (2.3GB) |
@@ -261,7 +261,7 @@ Blue: Pi 5 (32-bit LPDDR4X, ~5 GB/s) — Orange: Snapdragon 8 Gen 2 (64-bit LPDD
 
 ## Recommendation: pursue as a complementary runtime for prefill-bound tasks
 
-**MNN is worth integrating into Potato OS as a sidecar runtime, specifically for prefill-heavy workloads.**
+**MNN is worth integrating into Camote OS as a sidecar runtime, specifically for prefill-heavy workloads.**
 
 ### Reasoning
 

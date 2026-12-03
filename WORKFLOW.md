@@ -1,11 +1,11 @@
-# Potato OS Workflow Guide
+# Camote OS Workflow Guide
 
 This is the single source of truth for how we plan, execute, and close work.
 
 ## Project Board
 
-- Canonical active board: <https://github.com/orgs/potato-os/projects/1>
-- All active work, automation, and `gh project` commands must use the org-owned `potato-os` board.
+- Canonical active board: <https://github.com/orgs/camote-os/projects/1>
+- All active work, automation, and `gh project` commands must use the org-owned `camote-os` board.
 - Default status flow:
   - `Todo`
   - `In Progress`
@@ -21,7 +21,7 @@ This is the single source of truth for how we plan, execute, and close work.
 
 ## Work Intake (Required)
 
-Before starting new implementation work, first check whether a relevant issue already exists in the GitHub issue tracker and `Potato OS` project.
+Before starting new implementation work, first check whether a relevant issue already exists in the GitHub issue tracker and `Camote OS` project.
 
 - If a matching ticket already exists, continue work under that ticket instead of creating a duplicate.
 - If no suitable ticket exists, create one before starting branch work.
@@ -31,7 +31,7 @@ Before starting new implementation work, first check whether a relevant issue al
 
 1. Create an issue (succinct and outcome-focused).
 2. Add labels (`type:*` + `area:*`).
-3. Add issue to the `Potato OS` project and set `Status=Todo`.
+3. Add issue to the `Camote OS` project and set `Status=Todo`.
 4. Assign issue owner before any branch work starts.
 5. Create branch from `main` using:
    - `feat/issue-<id>-<short-slug>` for features
@@ -59,13 +59,13 @@ Before starting new implementation work, first check whether a relevant issue al
 
 ## Cross-Repo Dependencies (inferno, etc.)
 
-When a ticket requires changes in a dependency repo (e.g., `potato-os/inferno`):
+When a ticket requires changes in a dependency repo (e.g., `camote-os/inferno`):
 
 1. Create a branch in the dependency repo, make changes, push, and open a PR.
 2. **Stop and ask the user before merging.** The dependency PR needs the same review as any core PR.
 3. After the user approves and the dependency PR is merged, note the new SHA.
 4. In the core repo branch, bump the pin in `requirements.txt` and run `.venv/bin/pip install -r requirements.txt`.
-5. The core PR should reference the dependency PR (e.g., `Depends on potato-os/inferno#1`).
+5. The core PR should reference the dependency PR (e.g., `Depends on camote-os/inferno#1`).
 
 ## GitHub PR Linkage Rules (Required)
 
@@ -197,7 +197,7 @@ If a ticket changes runtime behavior on device (API behavior, model orchestratio
 - QA is the gate: do not merge until QA is completed, unless explicitly labeled `blocked`.
 - PR description must include:
   - who performed QA,
-  - device/host used (prefer `potato.local`; avoid personal IPs in docs/PR text),
+  - device/host used (prefer `camote.local`; avoid personal IPs in docs/PR text),
   - short scenario list and pass/fail result.
 - Automated Pi scripts are supporting evidence only (optional but recommended), for example:
   - `./tests/e2e/smoke_pi.sh`
@@ -259,15 +259,15 @@ When the bundled `llama-server` needs updating (new ik_llama features, bug fixes
 2. **Sync source to Pi** (exclude .git to save bandwidth):
    ```bash
    sshpass -e rsync -az --delete --exclude '.git' \
-     references/ik_llama.cpp/ pi@potato.local:/tmp/ik_llama_cpp/
+     references/ik_llama.cpp/ pi@camote.local:/tmp/ik_llama_cpp/
    ```
 
 3. **Build on Pi** with the known-working cmake flags:
    ```bash
-   ssh pi@potato.local "sudo bash -c '
-   rm -rf /tmp/potato-llama-build-manual &&
-   mkdir -p /tmp/potato-llama-build-manual &&
-   cmake -S /tmp/ik_llama_cpp -B /tmp/potato-llama-build-manual \
+   ssh pi@camote.local "sudo bash -c '
+   rm -rf /tmp/camote-llama-build-manual &&
+   mkdir -p /tmp/camote-llama-build-manual &&
+   cmake -S /tmp/ik_llama_cpp -B /tmp/camote-llama-build-manual \
      -DCMAKE_BUILD_TYPE=Release \
      -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS \
      -DGGML_OPENMP=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TOOLS=ON \
@@ -275,7 +275,7 @@ When the bundled `llama-server` needs updating (new ik_llama features, bug fixes
      -DGGML_LTO=ON -DGGML_IQK_FA_ALL_QUANTS=ON \
      -DCMAKE_C_FLAGS=\"-fno-strict-aliasing -mcpu=native\" \
      -DCMAKE_CXX_FLAGS=\"-fno-strict-aliasing -mcpu=native\" &&
-   cmake --build /tmp/potato-llama-build-manual --config Release -j4
+   cmake --build /tmp/camote-llama-build-manual --config Release -j4
    '"
    ```
 
@@ -286,7 +286,7 @@ When the bundled `llama-server` needs updating (new ik_llama features, bug fixes
 
 4. **Package as bundle** using `bin/build_llama_bundle_pi5.sh` or manually copy `bin/llama-server`, `bin/llama-bench`, and `lib/*.so` into a `llama_server_bundle_<timestamp>_<profile>/` directory under `references/old_reference_design/llama_cpp_binary/`.
 
-5. **Deploy** via `install_dev.sh` with `POTATO_LLAMA_BUNDLE_SRC=<bundle-path>`.
+5. **Deploy** via `install_dev.sh` with `CAMOTE_LLAMA_BUNDLE_SRC=<bundle-path>`.
 
 ## Publishing Runtime Binaries to GitHub Releases
 
@@ -300,7 +300,7 @@ After building a runtime on Pi, publish it so fresh installs can auto-download:
    ```
    This creates a tag `runtime/ik_llama-<commit>`, packages the slot as a tarball, and uploads it as a GitHub Release. Use `--dry-run` to create the tarball without publishing.
 
-3. **Verify**: Check the release at `https://github.com/potato-os/core/releases`.
+3. **Verify**: Check the release at `https://github.com/camote-os/core/releases`.
 
 ### Tag Convention
 
@@ -313,23 +313,23 @@ After building a runtime on Pi, publish it so fresh installs can auto-download:
 
 ### Using Published Runtimes
 
-- **Explicit URL**: `POTATO_LLAMA_RELEASE_URL=<url> ./bin/install_dev.sh`
-- **Auto-detect latest**: `POTATO_LLAMA_RELEASE_AUTO=1 ./bin/install_dev.sh`
+- **Explicit URL**: `CAMOTE_LLAMA_RELEASE_URL=<url> ./bin/install_dev.sh`
+- **Auto-detect latest**: `CAMOTE_LLAMA_RELEASE_AUTO=1 ./bin/install_dev.sh`
 - **Local build always wins** when `runtimes/<family>/` exists locally.
 
 ## Helpful CLI snippets
 
-These commands target the canonical org-owned `Potato OS` board.
+These commands target the canonical org-owned `Camote OS` board.
 
 ```bash
 # Create issue
-gh issue create -R potato-os/core --title "<title>" --body-file <file.md> --label "type:feature" --label "area:backend"
+gh issue create -R camote-os/core --title "<title>" --body-file <file.md> --label "type:feature" --label "area:backend"
 
 # Add issue to project
-gh project item-add 1 --owner potato-os --url https://github.com/potato-os/core/issues/<id>
+gh project item-add 1 --owner camote-os --url https://github.com/camote-os/core/issues/<id>
 
 # Show current status option IDs before editing item status
-gh project field-list 1 --owner potato-os --format json | jq -r '.fields[] | select(.name=="Status") | .options[] | "\(.name): \(.id)"'
+gh project field-list 1 --owner camote-os --format json | jq -r '.fields[] | select(.name=="Status") | .options[] | "\(.name): \(.id)"'
 
 # Move item status using the current option ID (Todo/In Progress/QA/In Review/Done)
 gh project item-edit --id <item-id> --project-id PVT_kwDOEC6wV84BTta6 --field-id PVTSSF_lADOEC6wV84BTta6zhA6hxU --single-select-option-id <current-option-id>

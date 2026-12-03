@@ -38,7 +38,7 @@ function _connectWebSocket() {
 
   _ws = new WebSocket(url);
   // Expose for tests and debugging
-  window.__potatoTerminalWs = _ws;
+  window.__camoteTerminalWs = _ws;
 
   _ws.onopen = () => {
     _setStatus(t("term.connected"));
@@ -73,7 +73,7 @@ function _connectWebSocket() {
       _setReconnectVisible(true);
     }
     _ws = null;
-    window.__potatoTerminalWs = null;
+    window.__camoteTerminalWs = null;
   };
 
   _ws.onerror = () => {
@@ -86,7 +86,7 @@ function _disconnectWebSocket() {
   if (_ws) {
     try { _ws.close(); } catch { /* ignore */ }
     _ws = null;
-    window.__potatoTerminalWs = null;
+    window.__camoteTerminalWs = null;
   }
 }
 
@@ -149,7 +149,7 @@ function _initTerminal() {
   _fitAddon.fit();
 
   // Expose terminal buffer for Playwright tests
-  window.__potatoTerminal = _terminal;
+  window.__camoteTerminal = _terminal;
 
   // Wire input to WebSocket
   _terminal.onData((data) => {
@@ -182,7 +182,7 @@ function _disposeTerminal() {
   if (_terminal) {
     _terminal.dispose();
     _terminal = null;
-    window.__potatoTerminal = null;
+    window.__camoteTerminal = null;
   }
   _fitAddon = null;
   const container = document.getElementById("terminalContainer");

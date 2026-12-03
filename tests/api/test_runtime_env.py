@@ -122,8 +122,8 @@ def test_runtime_env_uses_resolved_qwen35_default_projector(runtime):
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
-    assert env["POTATO_MMPROJ_PATH"] == str(specific_mmproj)
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
+    assert env["CAMOTE_MMPROJ_PATH"] == str(specific_mmproj)
 
 
 def test_runtime_env_disables_vl_projector_heuristic_when_vision_is_off(runtime):
@@ -164,10 +164,10 @@ def test_runtime_env_disables_vl_projector_heuristic_when_vision_is_off(runtime)
 
     env = _runtime_env(runtime)
 
-    assert "POTATO_VISION_MODEL_NAME_PATTERN_VL" not in env
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "0"
-    assert "POTATO_MMPROJ_PATH" not in env
+    assert "CAMOTE_VISION_MODEL_NAME_PATTERN_VL" not in env
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "0"
+    assert "CAMOTE_MMPROJ_PATH" not in env
 
 
 def test_runtime_env_enables_vl_projector_heuristic_when_vision_is_on(runtime):
@@ -210,9 +210,9 @@ def test_runtime_env_enables_vl_projector_heuristic_when_vision_is_on(runtime):
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "1"
-    assert env["POTATO_MMPROJ_PATH"] == str(mmproj_path)
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "1"
+    assert env["CAMOTE_MMPROJ_PATH"] == str(mmproj_path)
 
 
 def test_runtime_env_enables_mmproj_auto_download_when_vision_on_and_no_mmproj(runtime):
@@ -255,12 +255,12 @@ def test_runtime_env_enables_mmproj_auto_download_when_vision_on_and_no_mmproj(r
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "1"
-    assert "POTATO_MMPROJ_PATH" not in env
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "1"
+    assert "CAMOTE_MMPROJ_PATH" not in env
     # Must pass the curated HF repo so start_llama.sh downloads the right projector
-    assert "POTATO_HF_MMPROJ_REPO" in env
-    assert "unsloth" in env["POTATO_HF_MMPROJ_REPO"] or "huggingface" in env["POTATO_HF_MMPROJ_REPO"].lower()
+    assert "CAMOTE_HF_MMPROJ_REPO" in env
+    assert "unsloth" in env["CAMOTE_HF_MMPROJ_REPO"] or "huggingface" in env["CAMOTE_HF_MMPROJ_REPO"].lower()
 
 
 def test_runtime_env_resolves_9b_non_byteshape_to_unsloth_repo(runtime):
@@ -302,9 +302,9 @@ def test_runtime_env_resolves_9b_non_byteshape_to_unsloth_repo(runtime):
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "1"
-    assert env["POTATO_HF_MMPROJ_REPO"] == "unsloth/Qwen3.5-9B-GGUF"
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "1"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "1"
+    assert env["CAMOTE_HF_MMPROJ_REPO"] == "unsloth/Qwen3.5-9B-GGUF"
 
 
 def test_projector_status_reports_generic_truthfully_for_offline_compat(runtime):
@@ -332,7 +332,7 @@ def test_projector_status_reports_generic_truthfully_for_offline_compat(runtime)
 
 def test_model_switch_passes_generic_with_auto_download_for_shell_upgrade(runtime):
     """When only mmproj-F16.gguf exists after a model switch, _runtime_env must
-    still pass it as POTATO_MMPROJ_PATH (offline fallback) AND enable auto-download
+    still pass it as CAMOTE_MMPROJ_PATH (offline fallback) AND enable auto-download
     so the shell can upgrade it to a model-specific file (#136)."""
     models_dir = runtime.base_dir / "models"
     model_2b = "Qwen3.5-2B-Q4_K_M.gguf"
@@ -382,11 +382,11 @@ def test_model_switch_passes_generic_with_auto_download_for_shell_upgrade(runtim
     env = _runtime_env(runtime)
 
     # Generic is passed as fallback — shell will try to upgrade it
-    assert "POTATO_MMPROJ_PATH" in env
-    assert env["POTATO_MMPROJ_PATH"].endswith("mmproj-F16.gguf")
+    assert "CAMOTE_MMPROJ_PATH" in env
+    assert env["CAMOTE_MMPROJ_PATH"].endswith("mmproj-F16.gguf")
     # Auto-download must be enabled so the shell can upgrade
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "1"
-    assert "POTATO_HF_MMPROJ_REPO" in env
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "1"
+    assert "CAMOTE_HF_MMPROJ_REPO" in env
 
 
 # ── Gemma 4 runtime env ────────────────────────────────────────────
@@ -439,12 +439,12 @@ def test_runtime_env_sets_gemma4_vision_flag_when_active(runtime):
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "1"
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "1"
-    assert env["POTATO_HF_MMPROJ_REPO"] == "unsloth/gemma-4-E2B-it-GGUF"
-    assert "POTATO_MMPROJ_PATH" in env
-    assert "gemma-4-E2B-it" in env["POTATO_MMPROJ_PATH"]
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "1"
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "1"
+    assert env["CAMOTE_HF_MMPROJ_REPO"] == "unsloth/gemma-4-E2B-it-GGUF"
+    assert "CAMOTE_MMPROJ_PATH" in env
+    assert "gemma-4-E2B-it" in env["CAMOTE_MMPROJ_PATH"]
 
 
 def test_runtime_env_suppresses_gemma4_vision_on_ik_llama(runtime):
@@ -505,11 +505,11 @@ def test_runtime_env_suppresses_gemma4_vision_on_ik_llama(runtime):
     env = _runtime_env(runtime)
 
     # Vision must be suppressed — ik_llama doesn't support gemma4v projectors
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "0"
-    assert "POTATO_MMPROJ_PATH" not in env
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "0"
+    assert "CAMOTE_MMPROJ_PATH" not in env
     # KV cache must NOT be overridden — q8_0 default works with D=512 kernel
-    assert "POTATO_CACHE_TYPE_K" not in env
-    assert "POTATO_CACHE_TYPE_V" not in env
+    assert "CAMOTE_CACHE_TYPE_K" not in env
+    assert "CAMOTE_CACHE_TYPE_V" not in env
 
 
 def test_status_reports_gemma4_vision_false_on_ik_llama(runtime):
@@ -610,10 +610,10 @@ def test_runtime_env_disables_gemma4_flag_when_vision_off(runtime):
 
     env = _runtime_env(runtime)
 
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "0"
-    assert env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
-    assert env["POTATO_AUTO_DOWNLOAD_MMPROJ"] == "0"
-    assert "POTATO_MMPROJ_PATH" not in env
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] == "0"
+    assert env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] == "0"
+    assert env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] == "0"
+    assert "CAMOTE_MMPROJ_PATH" not in env
 
 
 # -- LiteRT Gemma 4 vision gating in /status ------------------------------------

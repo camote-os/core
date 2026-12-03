@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-Potato OS is licensed under the Apache License 2.0 (see [LICENSE](LICENSE)).
+Camote OS is licensed under the Apache License 2.0 (see [LICENSE](LICENSE)).
 
-This file documents third-party components that Potato OS bundles or
+This file documents third-party components that Camote OS bundles or
 redistributes in its release artifacts (OTA tarballs, runtime tarballs,
 and SD card images).
 
@@ -119,7 +119,7 @@ SOFTWARE.
 - **Bundled in:** OTA tarballs, Pi images
 - **What ships:** `core/assets/vendor/purify.min.js`
 
-DOMPurify is dual-licensed. Potato OS redistributes it under the
+DOMPurify is dual-licensed. Camote OS redistributes it under the
 Apache License 2.0, consistent with this project's own license.
 The full Apache 2.0 text is in the project root [LICENSE](LICENSE) file.
 

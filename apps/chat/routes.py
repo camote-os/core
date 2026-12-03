@@ -49,11 +49,11 @@ async def list_models(
             "id": entry_id,
             "object": "model",
             "created": now,
-            "owned_by": "potato-os",
+            "owned_by": "camote-os",
         })
     # Always include a "local" alias pointing to the active model
     if not any(m["id"] == "local" for m in data):
-        data.insert(0, {"id": "local", "object": "model", "created": now, "owned_by": "potato-os"})
+        data.insert(0, {"id": "local", "object": "model", "created": now, "owned_by": "camote-os"})
     return JSONResponse({"object": "list", "data": data})
 
 

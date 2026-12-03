@@ -42,7 +42,7 @@ def _build_fake_app_tree(root: Path) -> None:
 def _package_ota_tarball(source_root: Path, staging: Path, version: str) -> Path:
     """Simulate the tarball packaging that publish_ota_release.sh performs."""
     version_num = version.lstrip("vV")
-    archive_name = f"potato-os-{version_num}"
+    archive_name = f"camote-os-{version_num}"
     tarball_name = f"{archive_name}.tar.gz"
 
     prefix = staging / archive_name
@@ -72,15 +72,15 @@ def _package_ota_tarball(source_root: Path, staging: Path, version: str) -> Path
 
 
 def test_ota_tarball_name_follows_convention():
-    """OTA tarball name is potato-os-<version>.tar.gz."""
+    """OTA tarball name is camote-os-<version>.tar.gz."""
     version = "0.5.0"
-    expected = f"potato-os-{version}.tar.gz"
-    assert expected == "potato-os-0.5.0.tar.gz"
+    expected = f"camote-os-{version}.tar.gz"
+    assert expected == "camote-os-0.5.0.tar.gz"
 
     # With v prefix stripped
     raw = "v0.5.0"
     version_num = raw.lstrip("vV")
-    assert f"potato-os-{version_num}.tar.gz" == "potato-os-0.5.0.tar.gz"
+    assert f"camote-os-{version_num}.tar.gz" == "camote-os-0.5.0.tar.gz"
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +89,7 @@ def test_ota_tarball_name_follows_convention():
 
 
 def test_ota_tarball_contains_app_and_bin(tmp_path):
-    """Tarball includes potato-os-<version>/core/ and potato-os-<version>/bin/."""
+    """Tarball includes camote-os-<version>/core/ and camote-os-<version>/bin/."""
     source = tmp_path / "source"
     source.mkdir()
     _build_fake_app_tree(source)
@@ -101,12 +101,12 @@ def test_ota_tarball_contains_app_and_bin(tmp_path):
     with tarfile.open(tarball, "r:gz") as tf:
         names = tf.getnames()
 
-    assert "potato-os-0.5.0/core/__version__.py" in names
-    assert "potato-os-0.5.0/core/main.py" in names
-    assert "potato-os-0.5.0/core/assets/index.html" in names
-    assert "potato-os-0.5.0/bin/run.sh" in names
-    assert "potato-os-0.5.0/bin/install_dev.sh" in names
-    assert "potato-os-0.5.0/bin/lib/build_helpers.sh" in names
+    assert "camote-os-0.5.0/core/__version__.py" in names
+    assert "camote-os-0.5.0/core/main.py" in names
+    assert "camote-os-0.5.0/core/assets/index.html" in names
+    assert "camote-os-0.5.0/bin/run.sh" in names
+    assert "camote-os-0.5.0/bin/install_dev.sh" in names
+    assert "camote-os-0.5.0/bin/lib/build_helpers.sh" in names
 
 
 def test_ota_tarball_contains_requirements_txt(tmp_path):
@@ -122,7 +122,7 @@ def test_ota_tarball_contains_requirements_txt(tmp_path):
     with tarfile.open(tarball, "r:gz") as tf:
         names = tf.getnames()
 
-    assert "potato-os-0.5.0/requirements.txt" in names
+    assert "camote-os-0.5.0/requirements.txt" in names
 
 
 def test_ota_tarball_excludes_pycache(tmp_path):
@@ -182,12 +182,12 @@ def test_ota_checksum_file_format(tmp_path):
     staging.mkdir()
     tarball = _package_ota_tarball(source, staging, "v0.5.0")
 
-    # Simulate checksum generation (same as potato_sha256 in build_helpers.sh)
+    # Simulate checksum generation (same as camote_sha256 in build_helpers.sh)
     sha = hashlib.sha256(tarball.read_bytes()).hexdigest()
     checksum_line = f"{sha}  {tarball.name}"
 
     assert checksum_line.startswith(sha)
-    assert checksum_line.endswith("potato-os-0.5.0.tar.gz")
+    assert checksum_line.endswith("camote-os-0.5.0.tar.gz")
     # Two-space separator per sha256sum convention
     assert "  " in checksum_line
 
@@ -216,7 +216,7 @@ def test_publish_ota_dry_run_produces_tarball_and_checksum(tmp_path: Path):
     from core.__version__ import __version__
 
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_ota_release.sh"), "--version", f"v{__version__}", "--dry-run"],
         check=True,
@@ -225,8 +225,8 @@ def test_publish_ota_dry_run_produces_tarball_and_checksum(tmp_path: Path):
         capture_output=True,
         text=True,
     )
-    tarball = tmp_path / f"potato-os-{__version__}.tar.gz"
-    checksum = tmp_path / f"potato-os-{__version__}.tar.gz.sha256"
+    tarball = tmp_path / f"camote-os-{__version__}.tar.gz"
+    checksum = tmp_path / f"camote-os-{__version__}.tar.gz.sha256"
     assert tarball.exists(), f"tarball not found: {tarball}"
     assert checksum.exists(), f"checksum not found: {checksum}"
     assert "Dry run complete" in result.stdout
@@ -239,7 +239,7 @@ def test_publish_ota_dry_run_produces_tarball_and_checksum(tmp_path: Path):
     assert any("bin/" in n for n in names)
 
     checksum_text = checksum.read_text(encoding="utf-8").strip()
-    assert f"potato-os-{__version__}.tar.gz" in checksum_text
+    assert f"camote-os-{__version__}.tar.gz" in checksum_text
 
 
 def test_publish_ota_dry_run_excludes_macos_resource_forks(tmp_path: Path):
@@ -247,7 +247,7 @@ def test_publish_ota_dry_run_excludes_macos_resource_forks(tmp_path: Path):
     from core.__version__ import __version__
 
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_ota_release.sh"), "--version", f"v{__version__}", "--dry-run"],
         check=True,
@@ -255,7 +255,7 @@ def test_publish_ota_dry_run_excludes_macos_resource_forks(tmp_path: Path):
         env=env,
         capture_output=True,
     )
-    tarball = tmp_path / f"potato-os-{__version__}.tar.gz"
+    tarball = tmp_path / f"camote-os-{__version__}.tar.gz"
     with tarfile.open(str(tarball), "r:gz") as tf:
         names = tf.getnames()
 
@@ -266,7 +266,7 @@ def test_publish_ota_dry_run_excludes_macos_resource_forks(tmp_path: Path):
 def test_publish_ota_dry_run_rejects_invalid_version(tmp_path: Path):
     """Version without 'v' prefix must be rejected."""
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_ota_release.sh"), "--version", "0.6.0", "--dry-run"],
         check=False,
@@ -282,7 +282,7 @@ def test_publish_ota_dry_run_rejects_invalid_version(tmp_path: Path):
 def test_publish_ota_dry_run_rejects_version_mismatch(tmp_path: Path):
     """Tag version that doesn't match core/__version__.py must fail."""
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_ota_release.sh"), "--version", "v99.99.99", "--dry-run"],
         check=False,

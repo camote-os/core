@@ -8,8 +8,8 @@
 #   3. exec into the command supplied by Python as "$@"
 set -euo pipefail
 
-LLAMA_RUNTIME_DIR="${POTATO_LLAMA_RUNTIME_DIR:-/opt/potato/llama}"
-SLOT_SAVE_PATH="${POTATO_SLOT_SAVE_PATH:-/opt/potato/state/llama-slots}"
+LLAMA_RUNTIME_DIR="${CAMOTE_LLAMA_RUNTIME_DIR:-/opt/camote/llama}"
+SLOT_SAVE_PATH="${CAMOTE_SLOT_SAVE_PATH:-/opt/camote/state/llama-slots}"
 
 if [ $# -eq 0 ]; then
   echo "ERROR: no arguments provided — Python owns command construction" >&2

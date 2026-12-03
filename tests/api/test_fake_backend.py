@@ -59,14 +59,14 @@ def test_fake_mode_is_rejected_when_fake_backend_disabled(client, runtime):
 def test_fake_chat_non_stream_matches_openai_shape(client, runtime, monkeypatch):
     runtime.chat_backend_mode = "fake"
     runtime.allow_fake_fallback = True
-    monkeypatch.setenv("POTATO_TEST_MODE", "1")
-    monkeypatch.setenv("POTATO_FAKE_STREAM_CHUNK_DELAY_MS", "1")
+    monkeypatch.setenv("CAMOTE_TEST_MODE", "1")
+    monkeypatch.setenv("CAMOTE_FAKE_STREAM_CHUNK_DELAY_MS", "1")
 
     response = client.post(
         "/v1/chat/completions",
         json={
             "model": "qwen3-vl-4b",
-            "messages": [{"role": "user", "content": "hello from potato"}],
+            "messages": [{"role": "user", "content": "hello from camote"}],
             "stream": False,
         },
     )
@@ -78,7 +78,7 @@ def test_fake_chat_non_stream_matches_openai_shape(client, runtime, monkeypatch)
     assert body["choices"][0]["message"]["role"] == "assistant"
     content = body["choices"][0]["message"]["content"]
     assert "[fake-llama.cpp]" in content
-    assert "Potato OS" in content
+    assert "Camote OS" in content
     assert "Last user message" in content
     assert body["choices"][0]["finish_reason"] == "stop"
 
@@ -86,8 +86,8 @@ def test_fake_chat_non_stream_matches_openai_shape(client, runtime, monkeypatch)
 def test_fake_chat_stream_matches_openai_chunk_shape(client, runtime, monkeypatch):
     runtime.chat_backend_mode = "fake"
     runtime.allow_fake_fallback = True
-    monkeypatch.setenv("POTATO_TEST_MODE", "1")
-    monkeypatch.setenv("POTATO_FAKE_STREAM_CHUNK_DELAY_MS", "1")
+    monkeypatch.setenv("CAMOTE_TEST_MODE", "1")
+    monkeypatch.setenv("CAMOTE_FAKE_STREAM_CHUNK_DELAY_MS", "1")
 
     with client.stream(
         "POST",
@@ -104,7 +104,7 @@ def test_fake_chat_stream_matches_openai_chunk_shape(client, runtime, monkeypatc
     assert '"object":"chat.completion.chunk"' in chunks
     assert '"delta":{"role":"assistant"}' in chunks
     assert "fake-llama.cpp" in chunks
-    assert "Potato" in chunks
+    assert "Camote" in chunks
     assert '"finish_reason":"stop"' in chunks
     assert "data: [DONE]" in chunks
 

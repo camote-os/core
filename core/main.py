@@ -299,7 +299,7 @@ except ModuleNotFoundError:
         _run_vcgencmd,
     )
 
-logger = logging.getLogger("potato")
+logger = logging.getLogger("camote")
 logging.basicConfig(level=logging.INFO)
 
 
@@ -948,22 +948,22 @@ def _upsert_model_status(
 def _runtime_env(runtime: RuntimeConfig) -> dict[str, str]:
     env = os.environ.copy()
     installed_family = _detect_installed_runtime_family(runtime)
-    env["POTATO_BASE_DIR"] = str(runtime.base_dir)
-    env["POTATO_MODEL_PATH"] = str(runtime.model_path)
-    env["POTATO_DOWNLOAD_STATE_PATH"] = str(runtime.download_state_path)
-    env["POTATO_MODELS_STATE_PATH"] = str(runtime.models_state_path)
-    env["POTATO_LLAMA_BASE_URL"] = runtime.llama_base_url
-    env["POTATO_CHAT_BACKEND"] = runtime.chat_backend_mode
-    env["POTATO_ALLOW_FAKE_FALLBACK"] = "1" if runtime.allow_fake_fallback else "0"
-    env["POTATO_LLAMA_PORT"] = str(runtime.llama_port)
-    env["POTATO_RUNTIME_FAMILY"] = installed_family
+    env["CAMOTE_BASE_DIR"] = str(runtime.base_dir)
+    env["CAMOTE_MODEL_PATH"] = str(runtime.model_path)
+    env["CAMOTE_DOWNLOAD_STATE_PATH"] = str(runtime.download_state_path)
+    env["CAMOTE_MODELS_STATE_PATH"] = str(runtime.models_state_path)
+    env["CAMOTE_LLAMA_BASE_URL"] = runtime.llama_base_url
+    env["CAMOTE_CHAT_BACKEND"] = runtime.chat_backend_mode
+    env["CAMOTE_ALLOW_FAKE_FALLBACK"] = "1" if runtime.allow_fake_fallback else "0"
+    env["CAMOTE_LLAMA_PORT"] = str(runtime.llama_port)
+    env["CAMOTE_RUNTIME_FAMILY"] = installed_family
     if installed_family == "litert":
         return env
-    env["POTATO_LLAMA_NO_MMAP"] = str(build_llama_memory_loading_status(runtime).get("no_mmap_env") or "auto")
-    env["POTATO_AUTO_DOWNLOAD_MMPROJ"] = "0"
-    env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] = "0"
-    env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "0"
-    env.pop("POTATO_MMPROJ_PATH", None)
+    env["CAMOTE_LLAMA_NO_MMAP"] = str(build_llama_memory_loading_status(runtime).get("no_mmap_env") or "auto")
+    env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] = "0"
+    env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] = "0"
+    env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "0"
+    env.pop("CAMOTE_MMPROJ_PATH", None)
     try:
         state = ensure_models_state(runtime)
         active_model = get_model_by_id(state, str(state.get("active_model_id") or ""))
@@ -976,29 +976,29 @@ def _runtime_env(runtime: RuntimeConfig) -> dict[str, str]:
         if model_supports_vision_filename(active_filename) and bool(vision_settings.get("enabled", False)):
             mmproj_repo = projector_repo_for_model(active_filename, source_url=active_model.get("source_url"))
             if mmproj_repo:
-                env["POTATO_AUTO_DOWNLOAD_MMPROJ"] = "1"
-                env["POTATO_HF_MMPROJ_REPO"] = mmproj_repo
+                env["CAMOTE_AUTO_DOWNLOAD_MMPROJ"] = "1"
+                env["CAMOTE_HF_MMPROJ_REPO"] = mmproj_repo
             if is_qwen35_filename(active_filename):
-                env["POTATO_VISION_MODEL_NAME_PATTERN_QWEN35"] = "1"
+                env["CAMOTE_VISION_MODEL_NAME_PATTERN_QWEN35"] = "1"
             if is_gemma4_filename(active_filename):
-                env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "1"
+                env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "1"
             projector_status = build_model_projector_status(runtime, active_model)
             if projector_status.get("present") and projector_status.get("path"):
-                env["POTATO_MMPROJ_PATH"] = str(projector_status["path"])
+                env["CAMOTE_MMPROJ_PATH"] = str(projector_status["path"])
             else:
                 projector_mode = str(vision_settings.get("projector_mode") or "default").strip().lower()
                 projector_filename = str(vision_settings.get("projector_filename") or "").strip()
                 if projector_mode == "custom" and projector_filename:
-                    env["POTATO_MMPROJ_PATH"] = str(runtime.base_dir / "models" / projector_filename)
+                    env["CAMOTE_MMPROJ_PATH"] = str(runtime.base_dir / "models" / projector_filename)
     if isinstance(active_model, dict):
         active_fn = str(active_model.get("filename") or "")
         installed_family = _detect_installed_runtime_family(runtime)
         if is_gemma4_filename(active_fn) and installed_family == "ik_llama":
-            env["POTATO_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "0"
-            env.pop("POTATO_MMPROJ_PATH", None)
+            env["CAMOTE_VISION_MODEL_NAME_PATTERN_GEMMA4"] = "0"
+            env.pop("CAMOTE_MMPROJ_PATH", None)
     device_class = classify_runtime_device(pi_model_name=_read_pi_device_model_name())
     _, device_model_url = default_model_for_device(device_class)
-    env.setdefault("POTATO_MODEL_URL", device_model_url)
+    env.setdefault("CAMOTE_MODEL_URL", device_model_url)
     return env
 
 
@@ -1075,24 +1075,24 @@ async def _build_llama_launch_args(runtime: RuntimeConfig) -> list[str] | None:
     return build_llama_server_args(
         llama_server_bin=runtime.base_dir / "llama" / "bin" / "llama-server",
         model_path=runtime.model_path,
-        host=os.environ.get("POTATO_LLAMA_HOST", "0.0.0.0"),
+        host=os.environ.get("CAMOTE_LLAMA_HOST", "0.0.0.0"),
         port=runtime.llama_port,
         ctx_size=ctx_size,
-        parallel=int(os.environ.get("POTATO_LLAMA_PARALLEL", "1")),
-        cache_ram_mib=int(os.environ.get("POTATO_LLAMA_CACHE_RAM_MIB", "1024")),
+        parallel=int(os.environ.get("CAMOTE_LLAMA_PARALLEL", "1")),
+        cache_ram_mib=int(os.environ.get("CAMOTE_LLAMA_CACHE_RAM_MIB", "1024")),
         slot_save_path=runtime.base_dir / "state" / "llama-slots",
         mmproj_path=mmproj_path,
-        cache_type_k=os.environ.get("POTATO_CACHE_TYPE_K", "q8_0"),
-        cache_type_v=os.environ.get("POTATO_CACHE_TYPE_V", "q8_0"),
-        kv_flags=os.environ.get("POTATO_LLAMA_KV_FLAGS"),
-        flash_attn=os.environ.get("POTATO_LLAMA_FLASH_ATTN", "1") == "1",
-        jinja=os.environ.get("POTATO_LLAMA_JINJA", "1") == "1",
-        no_warmup=os.environ.get("POTATO_LLAMA_NO_WARMUP", "1") == "1",
+        cache_type_k=os.environ.get("CAMOTE_CACHE_TYPE_K", "q8_0"),
+        cache_type_v=os.environ.get("CAMOTE_CACHE_TYPE_V", "q8_0"),
+        kv_flags=os.environ.get("CAMOTE_LLAMA_KV_FLAGS"),
+        flash_attn=os.environ.get("CAMOTE_LLAMA_FLASH_ATTN", "1") == "1",
+        jinja=os.environ.get("CAMOTE_LLAMA_JINJA", "1") == "1",
+        no_warmup=os.environ.get("CAMOTE_LLAMA_NO_WARMUP", "1") == "1",
         no_mmap=no_mmap,
-        reasoning_format=os.environ.get("POTATO_REASONING_FORMAT", "none"),
-        chat_template_kwargs=os.environ.get("POTATO_CHAT_TEMPLATE_KWARGS", '{"enable_thinking": false}'),
+        reasoning_format=os.environ.get("CAMOTE_REASONING_FORMAT", "none"),
+        chat_template_kwargs=os.environ.get("CAMOTE_CHAT_TEMPLATE_KWARGS", '{"enable_thinking": false}'),
         runtime_family=installed_family,
-        extra_flags=os.environ.get("POTATO_LLAMA_EXTRA_FLAGS"),
+        extra_flags=os.environ.get("CAMOTE_LLAMA_EXTRA_FLAGS"),
     )
 
 
@@ -1308,11 +1308,11 @@ async def start_model_download(
         )
 
         env = _runtime_env(runtime)
-        env["POTATO_MODEL_PATH"] = str(target_path)
-        env["POTATO_MODEL_URL"] = source_url
+        env["CAMOTE_MODEL_PATH"] = str(target_path)
+        env["CAMOTE_MODEL_URL"] = source_url
         hf_token = load_hf_token(runtime, selected_model_id)
         if hf_token:
-            env["POTATO_HF_TOKEN"] = hf_token
+            env["CAMOTE_HF_TOKEN"] = hf_token
 
         async def _worker() -> int:
             logger.info("Starting model download (%s, model=%s)", trigger, selected_model_id)
@@ -1368,7 +1368,7 @@ async def start_model_download(
                 logger.warning("Model download script exited with %s (%s)", result, failure_reason)
             return result
 
-        task = asyncio.create_task(_worker(), name=f"potato-download-{trigger}")
+        task = asyncio.create_task(_worker(), name=f"camote-download-{trigger}")
 
         def _clear_task(finished: asyncio.Task[Any]) -> None:
             if app.state.model_download_task is finished:
@@ -1535,7 +1535,7 @@ async def activate_model(
     if not model_file_present(runtime, filename):
         return False, "model_not_ready", False
     # Auto-switch runtime before committing the model state so a failed
-    # install doesn't leave Potato pointing at an unrunnable model.
+    # install doesn't leave Camote pointing at an unrunnable model.
     current = _detect_installed_runtime_family(runtime)
     device_class = classify_runtime_device(pi_model_name=_read_pi_device_model_name())
     fmt = model_format_for_filename(filename)
@@ -1870,7 +1870,7 @@ async def log_stream() -> Any:
     proc = await asyncio.create_subprocess_exec(
         "journalctl",
         "-u",
-        "potato",
+        "camote",
         "-f",
         "-n",
         "200",
@@ -1954,12 +1954,12 @@ def create_app(runtime: RuntimeConfig | None = None, enable_orchestrator: bool |
         app.state.system_metrics_snapshot = collect_system_metrics_snapshot()
         app.state.system_metrics_task = asyncio.create_task(
             system_metrics_loop(app),
-            name="potato-system-metrics",
+            name="camote-system-metrics",
         )
         if app.state.runtime.enable_orchestrator:
             app.state.orchestrator_task = asyncio.create_task(
                 orchestrator_loop(app, app.state.runtime),
-                name="potato-orchestrator",
+                name="camote-orchestrator",
             )
         if app.state.runtime.enable_orchestrator and (app.state.runtime.base_dir / "apps").is_dir():
             try:
@@ -1968,7 +1968,7 @@ def create_app(runtime: RuntimeConfig | None = None, enable_orchestrator: bool |
                 from app_supervisor import app_supervisor_loop  # type: ignore[no-redef]
             app.state.app_supervisor_task = asyncio.create_task(
                 app_supervisor_loop(app, app.state.runtime),
-                name="potato-app-supervisor",
+                name="camote-app-supervisor",
             )
 
         # App lifecycle hooks — discover and run on_startup for installed apps
@@ -2074,7 +2074,7 @@ def create_app(runtime: RuntimeConfig | None = None, enable_orchestrator: bool |
     except ModuleNotFoundError:
         from __version__ import __version__ as _app_version  # type: ignore[no-redef]
 
-    app = FastAPI(title="Potato Web", version=_app_version, lifespan=_lifespan)
+    app = FastAPI(title="Camote Web", version=_app_version, lifespan=_lifespan)
     # Trust-boundary middleware (see core/security.py). Added last so it runs
     # OUTERMOST — Host is validated, then the CSRF header, before any route.
     try:
@@ -2105,7 +2105,7 @@ def create_app(runtime: RuntimeConfig | None = None, enable_orchestrator: bool |
     # brick chat (0 would 429 every request) or crash startup.
     app.state.inference_queue_depth = 0
     try:
-        _max_queue = int(os.environ.get("POTATO_INFERENCE_MAX_QUEUE", "3"))
+        _max_queue = int(os.environ.get("CAMOTE_INFERENCE_MAX_QUEUE", "3"))
     except (TypeError, ValueError):
         _max_queue = 3
     app.state.inference_max_queue = max(1, _max_queue)

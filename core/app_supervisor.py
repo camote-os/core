@@ -1,4 +1,4 @@
-"""App Supervisor — process-level lifecycle management for Potato OS apps."""
+"""App Supervisor — process-level lifecycle management for Camote OS apps."""
 
 from __future__ import annotations
 
@@ -68,14 +68,14 @@ def build_app_env(
     apps_dir: Path,
 ) -> dict[str, str]:
     env: dict[str, str] = {
-        "POTATO_APP_ID": manifest.id,
-        "POTATO_SOCKET_PATH": str(socket_dir / manifest.socket),
-        "POTATO_DATA_DIR": str(data_dir),
-        "POTATO_ASSETS_DIR": str(apps_dir / manifest.ui_path) if manifest.has_ui else "",
-        "POTATO_LOG_LEVEL": os.environ.get("POTATO_LOG_LEVEL", "info"),
+        "CAMOTE_APP_ID": manifest.id,
+        "CAMOTE_SOCKET_PATH": str(socket_dir / manifest.socket),
+        "CAMOTE_DATA_DIR": str(data_dir),
+        "CAMOTE_ASSETS_DIR": str(apps_dir / manifest.ui_path) if manifest.has_ui else "",
+        "CAMOTE_LOG_LEVEL": os.environ.get("CAMOTE_LOG_LEVEL", "info"),
     }
     if manifest.inferno:
-        env["POTATO_INFERNO_URL"] = inferno_url
+        env["CAMOTE_INFERNO_URL"] = inferno_url
     return env
 
 
@@ -87,9 +87,9 @@ async def start_app(instance: AppInstance, runtime: RuntimeConfig) -> None:
         instance.status = "error"
         return
 
-    socket_dir = Path(os.environ.get("POTATO_SOCKET_DIR", "/run/potato"))
-    # On real installs, systemd creates /run/potato via RuntimeDirectory=potato.
-    # In dev/test, POTATO_SOCKET_DIR points to a writable tmp dir.
+    socket_dir = Path(os.environ.get("CAMOTE_SOCKET_DIR", "/run/camote"))
+    # On real installs, systemd creates /run/camote via RuntimeDirectory=camote.
+    # In dev/test, CAMOTE_SOCKET_DIR points to a writable tmp dir.
     if not socket_dir.is_dir():
         socket_dir.mkdir(parents=True, exist_ok=True)
     # Remove stale socket from a previous unclean exit (SIGKILL, crash)
@@ -152,7 +152,7 @@ async def check_app_health(instance: AppInstance, socket_dir: Path) -> bool:
 
 async def app_supervisor_loop(app: Any, runtime: RuntimeConfig) -> None:
     apps_dir = runtime.base_dir / "apps"
-    socket_dir = Path(os.environ.get("POTATO_SOCKET_DIR", "/run/potato"))
+    socket_dir = Path(os.environ.get("CAMOTE_SOCKET_DIR", "/run/camote"))
 
     while True:
         try:

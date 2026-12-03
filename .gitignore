@@ -12,7 +12,7 @@ test-results/
 models/
 projectors/
 output/
-.cache/potato-image-build/
-.cache/potato-image-cache/
+.cache/camote-image-build/
+.cache/camote-image-cache/
 .cache/pi-gen-arm64/
 .tmp-*.png

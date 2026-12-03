@@ -10,7 +10,7 @@ setup:
 	npx playwright install chromium
 
 dev:
-	POTATO_ENABLE_ORCHESTRATOR=0 $(PYTHON) -m uvicorn core.main:app --host 0.0.0.0 --port 1983
+	CAMOTE_ENABLE_ORCHESTRATOR=0 $(PYTHON) -m uvicorn core.main:app --host 0.0.0.0 --port 1983
 
 image:
 	./bin/build_local_image.sh --setup-docker

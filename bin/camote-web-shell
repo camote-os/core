@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restricted shell for the Potato OS web terminal.
+"""Restricted shell for the Camote OS web terminal.
 
 The web terminal is unauthenticated on the LAN, so it must not be a general
 root-capable shell. This wrapper runs a small allowlist of read-only /
@@ -8,7 +8,7 @@ anything more. Commands are executed via argv (never a shell), so metacharacters
 (`;`, `|`, `$()`, backticks) are literal arguments and cannot chain or escape.
 
 Launched as the `pi` user by the web terminal via a narrowly-scoped sudoers rule
-(`potato ALL=(pi) NOPASSWD: /opt/potato/bin/potato-web-shell`). A real shell is
+(`camote ALL=(pi) NOPASSWD: /opt/camote/bin/camote-web-shell`). A real shell is
 still available over SSH.
 """
 
@@ -25,12 +25,12 @@ import sys
 ALLOWED = [
     "pwd", "whoami", "id", "date", "uptime", "uname", "hostname",
     "ls", "cat", "head", "tail", "df", "free", "ps", "ip",
-    "vcgencmd", "potatoctl", "echo", "clear", "top",
+    "vcgencmd", "camotectl", "echo", "clear", "top",
 ]
 
 DENY_MESSAGE = "Not allowed. Try in a SSH session instead of web terminal."
 
-_EXTRA_PATHS = ["/opt/potato/bin"]  # for potatoctl
+_EXTRA_PATHS = ["/opt/camote/bin"]  # for camotectl
 
 
 def _resolve_allowed() -> dict[str, str]:
@@ -49,13 +49,13 @@ def _resolve_allowed() -> dict[str, str]:
 def main() -> int:
     resolved = _resolve_allowed()
     allowed_display = " ".join(sorted(resolved))
-    print("Potato OS restricted web terminal.")
+    print("Camote OS restricted web terminal.")
     print(f"Allowed commands: {allowed_display}")
     print("Type 'exit' to close. For a full shell, use SSH.\n")
 
     while True:
         try:
-            line = input("potato-web> ")
+            line = input("camote-web> ")
         except (EOFError, KeyboardInterrupt):
             print()
             return 0

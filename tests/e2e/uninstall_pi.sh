@@ -3,8 +3,8 @@ set -euo pipefail
 
 PI_USER="${PI_USER:-pi}"
 PI_PASSWORD="${PI_PASSWORD:-raspberry}"
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 REMOVE_PACKAGES="${REMOVE_PACKAGES:-0}"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 

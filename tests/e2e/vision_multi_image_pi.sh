@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 PI_SCHEME="${PI_SCHEME:-http}"
 PI_PORT="${PI_PORT:-80}"
 EXPECT_BACKEND="${EXPECT_BACKEND:-llama}"
@@ -10,7 +10,7 @@ VISION_TIMEOUT_SECONDS="${VISION_TIMEOUT_SECONDS:-240}"
 MAX_TOKENS="${MAX_TOKENS:-96}"
 VISION_PROMPT="${VISION_PROMPT:-Identify the main animal in this image and describe it in one short sentence.}"
 SHOW_RESPONSES="${SHOW_RESPONSES:-1}"
-HTTP_USER_AGENT="${HTTP_USER_AGENT:-potato-os-vision-e2e/1.0 (+https://localhost)}"
+HTTP_USER_AGENT="${HTTP_USER_AGENT:-camote-os-vision-e2e/1.0 (+https://localhost)}"
 
 # label|url|expected_keywords_csv
 VISION_CASES=(

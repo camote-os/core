@@ -4,11 +4,11 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BOOT_PATH="${BOOT_PATH:-}"
 OUTPUT_DIR="${OUTPUT_DIR:-}"
-PAYLOAD_NAME="${POTATO_BUNDLE_NAME:-potato_bundle.tar.gz}"
-LLAMA_BUNDLE_ROOT="${POTATO_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
-LLAMA_BUNDLE_SRC="${POTATO_LLAMA_BUNDLE_SRC:-}"
+PAYLOAD_NAME="${CAMOTE_BUNDLE_NAME:-camote_bundle.tar.gz}"
+LLAMA_BUNDLE_ROOT="${CAMOTE_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
+LLAMA_BUNDLE_SRC="${CAMOTE_LLAMA_BUNDLE_SRC:-}"
 # Optional path to a local clone of potato-os/apps for non-core apps.
-APPS_REPO="${POTATO_APPS_REPO:-}"
+APPS_REPO="${CAMOTE_APPS_REPO:-}"
 
 # Source shared release download helpers
 if [ -f "${REPO_ROOT}/bin/lib/runtime_release.sh" ]; then
@@ -20,19 +20,19 @@ usage() {
   cat <<'EOF'
 Usage:
   ./bin/prepare_imager_bundle.sh --boot-path /Volumes/bootfs
-  ./bin/prepare_imager_bundle.sh --output-dir ./output/potato-bundle
+  ./bin/prepare_imager_bundle.sh --output-dir ./output/camote-bundle
 
 Options:
   --boot-path <path>   Mounted Raspberry Pi bootfs path. If set, script will also patch firstrun.sh.
   --output-dir <path>  Output folder for bundle artifacts only (no mounted card required).
-  --bundle-name <name> Payload archive name under potato/ (default: potato_bundle.tar.gz).
+  --bundle-name <name> Payload archive name under camote/ (default: camote_bundle.tar.gz).
   --llama-bundle <dir> Path to compiled llama-server bundle (default: latest under references/old_reference_design/llama_cpp_binary).
   -h, --help           Show this help.
 
 What this does:
-  1) Builds a Potato payload tarball (core/bin/systemd/nginx/etc + llama runtime bundle).
-  2) Writes potato/install_potato_from_bundle.sh.
-  3) If bootfs is provided, injects a hook into firstrun.sh so first boot installs Potato automatically.
+  1) Builds a Camote payload tarball (core/bin/systemd/nginx/etc + llama runtime bundle).
+  2) Writes camote/install_camote_from_bundle.sh.
+  3) If bootfs is provided, injects a hook into firstrun.sh so first boot installs Camote automatically.
 EOF
 }
 
@@ -70,7 +70,7 @@ resolve_llama_bundle_src() {
     printf '%s\n' "${LLAMA_BUNDLE_SRC}"
     return
   fi
-  local family="${POTATO_LLAMA_RUNTIME_FAMILY:-ik_llama}"
+  local family="${CAMOTE_LLAMA_RUNTIME_FAMILY:-ik_llama}"
   local slot_dir="${LLAMA_BUNDLE_ROOT}/runtimes/${family}"
   if [ -d "${slot_dir}" ] && [ -x "${slot_dir}/bin/llama-server" ]; then
     printf '%s\n' "${slot_dir}"
@@ -128,33 +128,33 @@ if [ ! -d "\${BOOT_DIR}" ]; then
   BOOT_DIR="/boot"
 fi
 
-PAYLOAD="\${BOOT_DIR}/potato/${PAYLOAD_NAME}"
-STATE_DIR="/opt/potato/state"
+PAYLOAD="\${BOOT_DIR}/camote/${PAYLOAD_NAME}"
+STATE_DIR="/opt/camote/state"
 DONE_MARKER="\${STATE_DIR}/bundle_install.done"
-LOG_FILE="/var/log/potato-bundle-install.log"
+LOG_FILE="/var/log/camote-bundle-install.log"
 
 mkdir -p "\${STATE_DIR}"
 exec >> "\${LOG_FILE}" 2>&1
 
-echo "[potato-bundle] starting: \$(date -Iseconds)"
+echo "[camote-bundle] starting: \$(date -Iseconds)"
 if [ -f "\${DONE_MARKER}" ]; then
-  echo "[potato-bundle] already complete"
+  echo "[camote-bundle] already complete"
   exit 0
 fi
 if [ ! -f "\${PAYLOAD}" ]; then
-  echo "[potato-bundle] payload missing: \${PAYLOAD}"
+  echo "[camote-bundle] payload missing: \${PAYLOAD}"
   exit 1
 fi
 
-tmpdir="\$(mktemp -d /tmp/potato-bundle-XXXXXX)"
+tmpdir="\$(mktemp -d /tmp/camote-bundle-XXXXXX)"
 trap 'rm -rf "\${tmpdir}"' EXIT
 tar -xzf "\${PAYLOAD}" -C "\${tmpdir}"
 
-cd "\${tmpdir}/payload/potato-os"
-PI_PASSWORD="\${PI_PASSWORD:-raspberry}" POTATO_LLAMA_BUNDLE_SRC="\${tmpdir}/payload/llama_bundle" POTATO_IMAGE_APPS="${POTATO_IMAGE_APPS:-chat}" ./bin/install_dev.sh
+cd "\${tmpdir}/payload/camote-os"
+PI_PASSWORD="\${PI_PASSWORD:-raspberry}" CAMOTE_LLAMA_BUNDLE_SRC="\${tmpdir}/payload/llama_bundle" CAMOTE_IMAGE_APPS="${CAMOTE_IMAGE_APPS:-chat}" ./bin/install_dev.sh
 
 touch "\${DONE_MARKER}"
-echo "[potato-bundle] complete: \$(date -Iseconds)"
+echo "[camote-bundle] complete: \$(date -Iseconds)"
 EOF
   chmod +x "${target_path}" || true
 }
@@ -162,15 +162,15 @@ EOF
 write_hook_script() {
   local target_path="$1"
   cat > "${target_path}" <<'EOF'
-# POTATO_BUNDLE_HOOK_START
+# CAMOTE_BUNDLE_HOOK_START
 BOOT_DIR="/boot/firmware"
 if [ ! -d "${BOOT_DIR}" ]; then
   BOOT_DIR="/boot"
 fi
-if [ -f "${BOOT_DIR}/potato/install_potato_from_bundle.sh" ]; then
-  bash "${BOOT_DIR}/potato/install_potato_from_bundle.sh" || true
+if [ -f "${BOOT_DIR}/camote/install_camote_from_bundle.sh" ]; then
+  bash "${BOOT_DIR}/camote/install_camote_from_bundle.sh" || true
 fi
-# POTATO_BUNDLE_HOOK_END
+# CAMOTE_BUNDLE_HOOK_END
 EOF
 }
 
@@ -231,7 +231,7 @@ workdir="$(mktemp -d)"
 trap 'rm -rf "${workdir}"' EXIT
 
 payload_root="${workdir}/payload"
-payload_repo="${payload_root}/potato-os"
+payload_repo="${payload_root}/camote-os"
 payload_llama="${payload_root}/llama_bundle"
 mkdir -p "${payload_repo}" "${payload_llama}"
 
@@ -249,8 +249,8 @@ rsync -a --delete \
 
 # Remove non-selected apps from payload (default: chat only).
 # Chat is always kept — /v1/chat/completions is a platform endpoint.
-POTATO_IMAGE_APPS="${POTATO_IMAGE_APPS:-chat}"
-IFS=',' read -ra _selected_apps <<< "${POTATO_IMAGE_APPS}"
+CAMOTE_IMAGE_APPS="${CAMOTE_IMAGE_APPS:-chat}"
+IFS=',' read -ra _selected_apps <<< "${CAMOTE_IMAGE_APPS}"
 # Pull selected apps from the external apps repo if configured
 if [ -n "${APPS_REPO}" ]; then
   for _a in "${_selected_apps[@]}"; do
@@ -282,7 +282,7 @@ for _a in "${_selected_apps[@]}"; do
     if [ -n "${APPS_REPO}" ]; then
       printf '  Checked: %s/apps/%s\n' "${APPS_REPO}" "${_a}" >&2
     else
-      printf '  Hint: set POTATO_APPS_REPO to a local clone of potato-os/apps\n' >&2
+      printf '  Hint: set CAMOTE_APPS_REPO to a local clone of potato-os/apps\n' >&2
     fi
     exit 1
   fi
@@ -291,16 +291,16 @@ done
 rsync -a --delete "${bundle_src}/" "${payload_llama}/"
 
 target_root="${BOOT_PATH:-${OUTPUT_DIR}}"
-mkdir -p "${target_root}/potato"
-tar -C "${workdir}" -czf "${target_root}/potato/${PAYLOAD_NAME}" payload
+mkdir -p "${target_root}/camote"
+tar -C "${workdir}" -czf "${target_root}/camote/${PAYLOAD_NAME}" payload
 
-install_script_path="${target_root}/potato/install_potato_from_bundle.sh"
+install_script_path="${target_root}/camote/install_camote_from_bundle.sh"
 write_installer_script "${install_script_path}"
 
-hook_path="${target_root}/potato/potato_firstrun_hook.sh"
+hook_path="${target_root}/camote/camote_firstrun_hook.sh"
 write_hook_script "${hook_path}"
 
-if [ -n "${BOOT_PATH}" ] && ! grep -q "POTATO_BUNDLE_HOOK_START" "${FIRSTRUN_PATH}"; then
+if [ -n "${BOOT_PATH}" ] && ! grep -q "CAMOTE_BUNDLE_HOOK_START" "${FIRSTRUN_PATH}"; then
   insert_hook_before_exit "${FIRSTRUN_PATH}" "${hook_path}"
 fi
 
@@ -312,5 +312,5 @@ else
   printf 'Output dir: %s\n' "${OUTPUT_DIR}"
   printf 'Note: apply %s to bootfs/firstrun.sh after flashing.\n' "${hook_path}"
 fi
-printf 'Payload: %s\n' "${target_root}/potato/${PAYLOAD_NAME}"
+printf 'Payload: %s\n' "${target_root}/camote/${PAYLOAD_NAME}"
 printf 'First-boot installer: %s\n' "${install_script_path}"

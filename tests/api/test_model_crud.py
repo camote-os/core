@@ -76,7 +76,7 @@ def test_upload_rejects_non_gguf(runtime):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "bad.txt"},
+            headers={"x-camote-filename": "bad.txt"},
             content=b"not a model",
         )
 
@@ -97,7 +97,7 @@ def test_upload_returns_warning_for_large_model_on_unsupported_pi(runtime, monke
         response = client.post(
             "/internal/models/upload",
             headers={
-                "x-potato-filename": "Qwen_Qwen3.5-35B-A3B-Q2_K_L.gguf",
+                "x-camote-filename": "Qwen_Qwen3.5-35B-A3B-Q2_K_L.gguf",
             },
             content=b"gguf",
         )
@@ -117,7 +117,7 @@ def test_upload_sets_uploaded_model_active(runtime):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "new-upload.gguf"},
+            headers={"x-camote-filename": "new-upload.gguf"},
             content=b"gguf",
         )
         status = client.get("/status")
@@ -189,7 +189,7 @@ def test_delete_model_allows_active_model(runtime):
     with TestClient(app) as client:
         upload = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "active-upload.gguf"},
+            headers={"x-camote-filename": "active-upload.gguf"},
             content=b"gguf",
         )
         assert upload.status_code == 200

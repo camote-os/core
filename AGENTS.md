@@ -6,7 +6,7 @@ Core application code lives in `core/`:
 - `core/main.py`: FastAPI entrypoint, API routes, orchestrator loop, lifespan.
 - `core/model_state.py`: Model registry, settings persistence, projector helpers.
 - `core/runtime_state.py`: Runtime config, dual-runtime slot discovery, system metrics, power calibration.
-- `inferno` (external package, [`potato-os/inferno`](https://github.com/potato-os/inferno)): Inference layer — backend proxy, model family classification, LiteRT adapter, launch config builder, model registry, runtime management, orchestration. Installed via `requirements.txt`.
+- `inferno` (external package, [`camote-os/inferno`](https://github.com/camote-os/inferno)): Inference layer — backend proxy, model family classification, LiteRT adapter, launch config builder, model registry, runtime management, orchestration. Installed via `requirements.txt`.
 - `core/assets/`: Frontend — `index.html`, `shell.css`, `shell.js` (platform shell), vendor libs.
 - `core/rig_envelope.py`: RIG step envelope validation (MS/TS contract checks).
 
@@ -14,13 +14,13 @@ Process-isolated apps live in `apps/`:
 - `apps/<id>/app.json`: App manifest (identity, process config, lifecycle).
 - `apps/<id>/rig.md`: RIG workflow contract (steps, flow graph, schemas).
 - `apps/<id>/main.py`: App entry point (runs as subprocess).
-- `apps/chat/`: Chat interface — the built-in Potato app (stays in core).
-- Non-core apps (Permitato, Skeleton template) live in [`potato-os/apps`](https://github.com/potato-os/apps). Deploy via `POTATO_APPS_REPO`.
+- `apps/chat/`: Chat interface — the built-in Camote app (stays in core).
+- Non-core apps (Permitato, Skeleton template) live in [`potato-os/apps`](https://github.com/potato-os/apps). Deploy via `CAMOTE_APPS_REPO`. This stays the upstream Potato OS repo: Camote OS has no apps fork, so point `CAMOTE_APPS_REPO` at a clone of it.
 
 Operational scripts are in `bin/`:
 - `run.sh`: Main entrypoint (systemd calls this).
 - `start_llama.sh`: Thin wrapper — sets LD_LIBRARY_PATH, execs Python-computed llama-server args.
-- `install_dev.sh`: Deploys to Pi (idempotent). Uses `POTATO_LLAMA_RUNTIME_FAMILY` for slot selection.
+- `install_dev.sh`: Deploys to Pi (idempotent). Uses `CAMOTE_LLAMA_RUNTIME_FAMILY` for slot selection.
 - `build_llama_runtime.sh`: Builds ik_llama or upstream llama.cpp on Pi from source.
 - `prepare_imager_bundle.sh`: Packages SD card image payload.
 - `ensure_model.sh`: Bootstrap model download helper.
@@ -44,7 +44,7 @@ Tests are organized under `tests/`:
 
 ### Local development
 - `make setup`: Create `.venv`, install Python + Node deps, and the Playwright browser.
-- `POTATO_ENABLE_ORCHESTRATOR=0 .venv/bin/python -m uvicorn core.main:app --host 0.0.0.0 --port 1983`: Run API locally.
+- `CAMOTE_ENABLE_ORCHESTRATOR=0 .venv/bin/python -m uvicorn core.main:app --host 0.0.0.0 --port 1983`: Run API locally.
 
 ### Running tests (required before every push)
 - Python (unit + API): `.venv/bin/python -m pytest tests/unit tests/api -q -n auto`
@@ -57,65 +57,65 @@ Tests are organized under `tests/`:
 
 Credentials: `export SSHPASS=raspberry`. All commands below assume `SSHPASS` is set.
 
-`/opt/potato/` is owned by `potato:potato`. The `pi` user needs sudo for rsync. Use `SUDO_ASKPASS` (not `--rsync-path="sudo rsync"`, which fails because sudo requires a password).
+`/opt/camote/` is owned by `camote:camote`. The `pi` user needs sudo for rsync. Use `SUDO_ASKPASS` (not `--rsync-path="sudo rsync"`, which fails because sudo requires a password).
 
 These commands are written for a **macOS dev environment**. `COPYFILE_DISABLE=1` prevents macOS tar/rsync from embedding `._` resource fork files (harmless on Linux). The separate chown step compensates for macOS rsync lacking `--chown` (Linux rsync 3.1+ supports it natively).
 
 - Fast core deploy:
   ```
   COPYFILE_DISABLE=1 sshpass -e rsync -az --delete \
-    --rsync-path="SUDO_ASKPASS=/opt/potato/bin/askpass.sh sudo -A rsync" \
+    --rsync-path="SUDO_ASKPASS=/opt/camote/bin/askpass.sh sudo -A rsync" \
     -e "ssh -o StrictHostKeyChecking=accept-new" \
-    core/ pi@potato.local:/opt/potato/core/
-  sshpass -e ssh pi@potato.local \
-    "echo raspberry | sudo -S /opt/potato/venv/bin/pip install -r /opt/potato/core/requirements.txt"
+    core/ pi@camote.local:/opt/camote/core/
+  sshpass -e ssh pi@camote.local \
+    "echo raspberry | sudo -S /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt"
   ```
 - Fast apps deploy:
   ```
   COPYFILE_DISABLE=1 sshpass -e rsync -az \
-    --rsync-path="SUDO_ASKPASS=/opt/potato/bin/askpass.sh sudo -A rsync" \
+    --rsync-path="SUDO_ASKPASS=/opt/camote/bin/askpass.sh sudo -A rsync" \
     -e "ssh -o StrictHostKeyChecking=accept-new" \
-    apps/ pi@potato.local:/opt/potato/apps/
+    apps/ pi@camote.local:/opt/camote/apps/
   ```
 - Fix ownership after deploy (macOS rsync lacks `--chown`):
   ```
-  sshpass -e ssh pi@potato.local "echo raspberry | sudo -S chown -R potato:potato /opt/potato/core /opt/potato/apps"
+  sshpass -e ssh pi@camote.local "echo raspberry | sudo -S chown -R camote:camote /opt/camote/core /opt/camote/apps"
   ```
-- Full install: `sshpass -e ssh pi@potato.local "cd /tmp/potato-os && sudo ./bin/install_dev.sh"`
-- Restart service: `sshpass -e ssh pi@potato.local "echo raspberry | sudo -S systemctl restart potato"`
+- Full install: `sshpass -e ssh pi@camote.local "cd /tmp/camote-os && sudo ./bin/install_dev.sh"`
+- Restart service: `sshpass -e ssh pi@camote.local "echo raspberry | sudo -S systemctl restart camote"`
 
 ### Image building
-- `./bin/build_local_image.sh --setup-docker`: Build Potato OS image from macOS (recommended entry point).
+- `./bin/build_local_image.sh --setup-docker`: Build Camote OS image from macOS (recommended entry point).
 - `./bin/prepare_imager_bundle.sh`: Package SD card image payload (patch existing card).
 - See [`docs/building-images.md`](docs/building-images.md) for the full build guide.
 
 ## Runtime Architecture
 
 ### Dual-runtime system
-Potato OS supports two curated llama runtimes:
+Camote OS supports two curated llama runtimes:
 - **ik_llama** (default): IQK-optimized fork, faster on Pi 5.
 - **llama_cpp**: Upstream llama.cpp, standard build.
 
-Runtime slots live at `/opt/potato/runtimes/{ik_llama,llama_cpp}/` with `runtime.json` metadata. The active runtime is rsynced to `/opt/potato/llama/`. Switch via `POST /internal/llama-runtime/switch` with `{"family": "ik_llama"}`.
+Runtime slots live at `/opt/camote/runtimes/{ik_llama,llama_cpp}/` with `runtime.json` metadata. The active runtime is rsynced to `/opt/camote/llama/`. Switch via `POST /internal/llama-runtime/switch` with `{"family": "ik_llama"}`.
 
 ### Bootstrap auto-download
 On fresh installs with no model, a 5-minute countdown triggers automatic download of `Qwen3.5-2B-Q4_K_M.gguf` (~1.8GB) + its F16 vision projector from Unsloth/HuggingFace. One-off: never runs again after completion or cancellation.
 
 ### Multi-chat sessions
-Chat history persisted in browser IndexedDB (`potato_sessions` database). Sessions survive page reload. Image data URLs stripped before persistence; sanitized on restore so backend never receives `[stripped]` references.
+Chat history persisted in browser IndexedDB (`camote_sessions` database). Sessions survive page reload. Image data URLs stripped before persistence; sanitized on restore so backend never receives `[stripped]` references.
 
 ## Real Pi QA
 
-Use Chrome MCP for browser-based QA on `http://potato.local`. Test on real hardware before merging Pi-impacting changes.
+Use Chrome MCP for browser-based QA on `http://camote.local`. Test on real hardware before merging Pi-impacting changes.
 
-Health check: `curl -s http://potato.local/status | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['state'])"`
+Health check: `curl -s http://camote.local/status | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['state'])"`
 
 ## Coding Style & Naming Conventions
 
 - Python 3.11+, 4-space indentation, type hints for new/changed code.
 - Small testable functions, explicit error paths.
 - `snake_case` for functions/files, `PascalCase` for classes.
-- Env vars prefixed with `POTATO_` (e.g. `POTATO_LLAMA_RUNTIME_FAMILY`).
+- Env vars prefixed with `CAMOTE_` (e.g. `CAMOTE_LLAMA_RUNTIME_FAMILY`).
 - Shell scripts: `set -euo pipefail`, POSIX/Bash-safe, explicit side effects.
 - Frontend: Vanilla JS (no frameworks, no build step). Single `chat.js` loaded via `<script>` tag.
 
@@ -147,7 +147,7 @@ PRs must include:
 
 - `main` is merge-only. No direct commits for feature/bug/chore work.
 - Branch from `main`: `feat/issue-<id>-<slug>`, `fix/issue-<id>-<slug>`, `chore/issue-<id>-<slug>`.
-- Use the org-owned `Potato OS` board at `https://github.com/orgs/potato-os/projects/1` for all active work.
+- Use the org-owned `Camote OS` board at `https://github.com/orgs/camote-os/projects/1` for all active work.
 - Board flow: Todo → In Progress → In Review → QA → Done.
 - Squash merge preferred. Delete branch after merge.
 - See `WORKFLOW.md` for full lifecycle details.

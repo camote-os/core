@@ -377,7 +377,7 @@ test("changelog does not auto-open when version already seen", async ({ page }) 
 
   // Pre-set the "already seen" key before navigating
   await page.goto("/");
-  await page.evaluate(() => localStorage.setItem("potato_changelog_seen_v", "0.5.0"));
+  await page.evaluate(() => localStorage.setItem("camote_changelog_seen_v", "0.5.0"));
   await page.goto("/");
   await waitForStatusApplied(page);
 

@@ -12,13 +12,13 @@ set -euo pipefail
 # Requires: sshpass, rsync, ssh, gh (for publish)
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PI_HOST="${POTATO_PI_HOST:-potato.local}"
-PI_USER="${POTATO_PI_USER:-pi}"
-PI_PASSWORD="${POTATO_PI_PASSWORD:-raspberry}"
-FAMILY="${POTATO_LLAMA_RUNTIME_FAMILY:-both}"
-DO_PUBLISH="${POTATO_PUBLISH:-0}"
+PI_HOST="${CAMOTE_PI_HOST:-camote.local}"
+PI_USER="${CAMOTE_PI_USER:-pi}"
+PI_PASSWORD="${CAMOTE_PI_PASSWORD:-raspberry}"
+FAMILY="${CAMOTE_LLAMA_RUNTIME_FAMILY:-both}"
+DO_PUBLISH="${CAMOTE_PUBLISH:-0}"
 BUILD_ONLY=0
-REMOTE_REPO_DIR="/tmp/potato-os"
+REMOTE_REPO_DIR="/tmp/camote-os"
 SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"
 
 usage() {
@@ -33,13 +33,13 @@ Options:
   --family <name>   Runtime family to build (default: both)
   --publish         Also publish to GitHub Releases after building
   --build-only      Build on Pi but don't sync back or publish
-  --host <host>     Pi hostname (default: potato.local)
+  --host <host>     Pi hostname (default: camote.local)
   -h, --help        Show this help
 
 Environment:
-  POTATO_PI_HOST       Pi hostname (default: potato.local)
-  POTATO_PI_USER       SSH user (default: pi)
-  POTATO_PI_PASSWORD   SSH password (default: raspberry)
+  CAMOTE_PI_HOST       Pi hostname (default: camote.local)
+  CAMOTE_PI_USER       SSH user (default: pi)
+  CAMOTE_PI_PASSWORD   SSH password (default: raspberry)
 EOF
 }
 
@@ -93,7 +93,7 @@ _rsync() {
 
 printf '\n'
 printf '%b╔══════════════════════════════════════════╗%b\n' "${BOLD}${CYAN}" "${RESET}"
-printf '%b║   Potato Runtime Remote Build            ║%b\n' "${BOLD}${CYAN}" "${RESET}"
+printf '%b║   Camote Runtime Remote Build            ║%b\n' "${BOLD}${CYAN}" "${RESET}"
 printf '%b╚══════════════════════════════════════════╝%b\n' "${BOLD}${CYAN}" "${RESET}"
 printf '\n'
 log_info "Host:    ${PI_USER}@${PI_HOST}"

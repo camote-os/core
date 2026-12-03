@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Gemma 4 multi-turn chat benchmark for Potato OS spike #274.
+"""Gemma 4 multi-turn chat benchmark for Camote OS spike #274.
 
 Usage:
-    python3 tests/e2e/bench_gemma4_chat.py --host potato.local
+    python3 tests/e2e/bench_gemma4_chat.py --host camote.local
     python3 tests/e2e/bench_gemma4_chat.py --host ssd.local --port 8080
 """
 import argparse

@@ -11,9 +11,9 @@ from datetime import date
 from pathlib import Path
 
 
-DEFAULT_ICON = "potato-imager-icon.svg"
-DEFAULT_DISPLAY_NAME = "Potato OS (Raspberry Pi 4 / 5)"
-DEFAULT_DESCRIPTION = "Potato OS — local AI, zero cloud dependency."
+DEFAULT_ICON = "camote-imager-icon.svg"
+DEFAULT_DISPLAY_NAME = "Camote OS (Raspberry Pi 4 / 5)"
+DEFAULT_DESCRIPTION = "Camote OS — local AI, zero cloud dependency."
 
 
 def sha256_file(path: Path) -> str:
@@ -61,7 +61,7 @@ def xz_extract_sha256_and_size(image_path: Path) -> tuple[str, int]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Generate a Raspberry Pi Imager manifest for a built Potato OS image. "
+            "Generate a Raspberry Pi Imager manifest for a built Camote OS image. "
             "Manifest targets Raspberry Pi 5 (pi5-64bit) and Raspberry Pi 4 (pi4-64bit)."
         )
     )

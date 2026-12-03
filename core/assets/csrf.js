@@ -7,8 +7,8 @@
 // as possible, by importing this module first.
 (function installCsrfFetch() {
   if (typeof window === "undefined" || typeof window.fetch !== "function") return;
-  if (window.__potatoCsrfFetchInstalled) return;
-  window.__potatoCsrfFetchInstalled = true;
+  if (window.__camoteCsrfFetchInstalled) return;
+  window.__camoteCsrfFetchInstalled = true;
 
   const nativeFetch = window.fetch.bind(window);
 
@@ -26,7 +26,7 @@
     const headers = new Headers(
       (init && init.headers) || (typeof input !== "string" && input && input.headers) || {}
     );
-    if (!headers.has("x-potato-csrf")) headers.set("x-potato-csrf", "1");
+    if (!headers.has("x-camote-csrf")) headers.set("x-camote-csrf", "1");
     opts.headers = headers;
     return nativeFetch(input, opts);
   };

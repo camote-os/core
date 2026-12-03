@@ -12,7 +12,7 @@
 
 ## Executive Summary
 
-Google's AI Edge Gallery is a well-architected Kotlin/Compose Android app for on-device LLM inference using LiteRT-LM. Its model format (.litertlm) is incompatible with Potato's GGUF/llama.cpp stack, ruling out direct model interchange. However, the benchmark data model and methodology are directly reusable for Potato #276, and the runtime interface pattern is good reference for Inferno #264. The biggest discovery: **LiteRT-LM runs natively on Raspberry Pi 5** with prebuilt Python wheels, achieving 7.6 tok/s decode on Gemma 4 E2B with only ~1.5 GB working memory — making it a viable third runtime for Potato OS.
+Google's AI Edge Gallery is a well-architected Kotlin/Compose Android app for on-device LLM inference using LiteRT-LM. Its model format (.litertlm) is incompatible with Camote's GGUF/llama.cpp stack, ruling out direct model interchange. However, the benchmark data model and methodology are directly reusable for Camote #276, and the runtime interface pattern is good reference for Inferno #264. The biggest discovery: **LiteRT-LM runs natively on Raspberry Pi 5** with prebuilt Python wheels, achieving 7.6 tok/s decode on Gemma 4 E2B with only ~1.5 GB working memory — making it a viable third runtime for Camote OS.
 
 ## Build Notes
 
@@ -95,7 +95,7 @@ The `.litertlm` format is a multi-section container (FlatBuffers header, 16KB-al
 
 ### Benchmark System
 
-This is the highest-value area for Potato OS.
+This is the highest-value area for Camote OS.
 
 **Metrics captured:**
 - Prefill speed (tokens/sec)
@@ -136,7 +136,7 @@ This is the highest-value area for Potato OS.
 
 ## Reuse Matrix
 
-| Area | Gallery Approach | Potato Equivalent | Assessment | Target |
+| Area | Gallery Approach | Camote Equivalent | Assessment | Target |
 |------|-----------------|-------------------|------------|--------|
 | Benchmark data model | Proto schema: ValueSeries with min/max/avg/median/p25/p75 | Ad-hoc markdown, llama-bench binary | **Direct reuse** | #276 |
 | Benchmark methodology | Prefill/decode/TTFT/init, multi-run, statistical aggregation | Manual bench scripts | **Direct reuse** | #276 |
@@ -154,7 +154,7 @@ This is the highest-value area for Potato OS.
 
 ## Key Discovery: LiteRT-LM on Raspberry Pi 5
 
-The most significant finding is that LiteRT-LM is a **viable third inference runtime** for Potato OS:
+The most significant finding is that LiteRT-LM is a **viable third inference runtime** for Camote OS:
 
 | Property | Detail |
 |----------|--------|
@@ -179,15 +179,15 @@ with litert_lm.Engine("model.litertlm", backend=litert_lm.Backend.CPU) as engine
         print(response["content"][0]["text"])
 ```
 
-This opens up Gemma 4 edge-optimized models for Potato without requiring GGUF conversion. The E2B variant (2.58 GB file, ~1.5 GB working memory) fits comfortably on an 8 GB Pi 5.
+This opens up Gemma 4 edge-optimized models for Camote without requiring GGUF conversion. The E2B variant (2.58 GB file, ~1.5 GB working memory) fits comfortably on an 8 GB Pi 5.
 
 ## Recommendations
 
-### For Potato OS: LiteRT as Third Runtime (new ticket)
+### For Camote OS: LiteRT as Third Runtime (new ticket)
 
-Add `litert` as a third runtime family alongside `ik_llama` and `llama_cpp`. Write a thin Python HTTP wrapper exposing `/v1/chat/completions` so the existing proxy architecture works unchanged. This gives Potato access to Google's edge-optimized models (Gemma 4 E2B/E4B) with strong performance on Pi 5.
+Add `litert` as a third runtime family alongside `ik_llama` and `llama_cpp`. Write a thin Python HTTP wrapper exposing `/v1/chat/completions` so the existing proxy architecture works unchanged. This gives Camote access to Google's edge-optimized models (Gemma 4 E2B/E4B) with strong performance on Pi 5.
 
-### For Potato #276 (Built-in Benchmarking)
+### For Camote #276 (Built-in Benchmarking)
 
 Adopt Gallery's benchmark data model: the `ValueSeries` schema (min/max/avg/median/p25/p75) and the metric set (prefill tok/s, decode tok/s, TTFT, init time). The `calculateValueSeries()` function is trivially portable to Python. The baseline comparison UX is worth replicating in the web UI.
 
@@ -197,13 +197,13 @@ Gallery's `LlmModelHelper` interface is a clean reference for runtime abstractio
 
 ### For Model Management
 
-Consider adopting memory estimate fields (`estimatedPeakMemoryInBytes`, `minDeviceMemoryInGb`) in Potato's model registry. The per-device model variant concept (`socToModelFiles`) could inform Pi 4 vs Pi 5 model recommendations.
+Consider adopting memory estimate fields (`estimatedPeakMemoryInBytes`, `minDeviceMemoryInGb`) in Camote's model registry. The per-device model variant concept (`socToModelFiles`) could inform Pi 4 vs Pi 5 model recommendations.
 
 ### Not Recommended for Adoption
 
 - **Model format interchange** — .litertlm and GGUF are incompatible; no conversion path exists
-- **HuggingFace OAuth** — Android-specific flow; Potato uses direct HF URLs
-- **Proto DataStore** — platform-specific persistence; atomic JSON is fine for Potato
+- **HuggingFace OAuth** — Android-specific flow; Camote uses direct HF URLs
+- **Proto DataStore** — platform-specific persistence; atomic JSON is fine for Camote
 - **Multimodal implementation** — entirely different runtime pipeline
 
 ## Related Issues
@@ -215,7 +215,7 @@ Consider adopting memory estimate fields (`estimatedPeakMemoryInBytes`, `minDevi
 ## Evidence
 
 - Repo: `https://github.com/google-ai-edge/gallery` at commit `65e794b`
-- License: Apache 2.0 (compatible with Potato's use)
+- License: Apache 2.0 (compatible with Camote's use)
 - Build: SUCCESS on macOS (Apple Silicon), JDK 21, 3m14s
 - Install: SUCCESS on OnePlus 12R (CPH2609, Snapdragon 8 Gen 2)
 - LiteRT-LM Pi 5 benchmarks: from official Google/HuggingFace model cards

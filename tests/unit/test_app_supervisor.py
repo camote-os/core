@@ -243,10 +243,10 @@ def test_build_app_env_includes_required_vars(tmp_path: Path):
         apps_dir=tmp_path / "apps" / "myapp",
     )
 
-    assert env["POTATO_APP_ID"] == "myapp"
-    assert env["POTATO_INFERNO_URL"] == "http://127.0.0.1:8080"
-    assert "myapp.sock" in env["POTATO_SOCKET_PATH"]
-    assert env["POTATO_DATA_DIR"] == str(tmp_path / "data" / "myapp")
+    assert env["CAMOTE_APP_ID"] == "myapp"
+    assert env["CAMOTE_INFERNO_URL"] == "http://127.0.0.1:8080"
+    assert "myapp.sock" in env["CAMOTE_SOCKET_PATH"]
+    assert env["CAMOTE_DATA_DIR"] == str(tmp_path / "data" / "myapp")
 
 
 def test_build_app_env_omits_inferno_url_when_not_needed(tmp_path: Path):
@@ -261,7 +261,7 @@ def test_build_app_env_omits_inferno_url_when_not_needed(tmp_path: Path):
         apps_dir=tmp_path,
     )
 
-    assert "POTATO_INFERNO_URL" not in env
+    assert "CAMOTE_INFERNO_URL" not in env
 
 
 # ── Unix socket IPC ─────────────────────────────────────────────────

@@ -461,7 +461,7 @@ export async function uploadLocalModel() {
   setModelUploadStatus(t("pc.uploading0"));
 
   xhr.open("POST", "/internal/models/upload");
-  xhr.setRequestHeader("x-potato-filename", file.name);
+  xhr.setRequestHeader("x-camote-filename", file.name);
   xhr.upload.onprogress = (event) => {
     if (event.lengthComputable && event.total > 0) {
       const percent = Math.round((event.loaded * 100) / event.total);

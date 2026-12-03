@@ -1,30 +1,30 @@
-# Installing OpenClaw on Potato OS
+# Installing OpenClaw on Camote OS
 
-OpenClaw is an open-source AI agent framework that turns your Potato OS into a local coding assistant. This guide walks you through the installation — it takes about 5 minutes.
+OpenClaw is an open-source AI agent framework that turns your Camote OS into a local coding assistant. This guide walks you through the installation — it takes about 5 minutes.
 
 ## What you need
 
-- Potato OS running on your Raspberry Pi 5 (`http://potato.local` loads in your browser)
+- Camote OS running on your Raspberry Pi 5 (`http://camote.local` loads in your browser)
 - Internet connection on the Pi (for downloading packages)
 - A browser on the same network
 
 ## Install OpenClaw
 
-### 1. Open the Potato OS dashboard
+### 1. Open the Camote OS dashboard
 
-Open `http://potato.local` in your browser. You should see the Potato OS interface with the sidebar on the left and the chat area on the right.
+Open `http://camote.local` in your browser. You should see the Camote OS interface with the sidebar on the left and the chat area on the right.
 
-<img src="assets/openclaw_steps/01-potato-home.jpg" alt="Potato OS dashboard with sidebar and chat" width="680">
+<img src="assets/openclaw_steps/01-camote-home.jpg" alt="Camote OS dashboard with sidebar and chat" width="680">
 
 ### 2. Open the terminal
 
 Click the **Terminal** button in the sidebar (highlighted below). This opens a browser-based terminal connected to your Pi — no SSH needed.
 
-<img src="assets/openclaw_steps/02-click-terminal.jpg" alt="Potato OS dashboard with Terminal button highlighted" width="680">
+<img src="assets/openclaw_steps/02-click-terminal.jpg" alt="Camote OS dashboard with Terminal button highlighted" width="680">
 
 ### 3. Terminal ready
 
-The terminal opens in a modal window. You should see a shell prompt (`pi@potato:~$`) and a **Connected** status at the top.
+The terminal opens in a modal window. You should see a shell prompt (`pi@camote:~$`) and a **Connected** status at the top.
 
 <img src="assets/openclaw_steps/03-terminal-open.jpg" alt="Terminal modal showing connected shell prompt" width="680">
 
@@ -33,7 +33,7 @@ The terminal opens in a modal window. You should see a shell prompt (`pi@potato:
 Copy and paste this command into the terminal and press **Enter**:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/potato-os/core/main/bin/install_openclaw.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/camote-os/core/main/bin/install_openclaw.sh | sudo bash
 ```
 
 <img src="assets/openclaw_steps/04-install-command.jpg" alt="Terminal with install command typed" width="680">
@@ -80,11 +80,11 @@ If you connect a larger model in the future (or run on a Pi with more headroom),
 
 | Setting | Default | Override with |
 |---------|---------|---------------|
-| Context window | 16,384 tokens | `POTATO_CONTEXT_WINDOW` |
-| Max output tokens | 4,096 tokens | `POTATO_MAX_TOKENS` |
+| Context window | 16,384 tokens | `CAMOTE_CONTEXT_WINDOW` |
+| Max output tokens | 4,096 tokens | `CAMOTE_MAX_TOKENS` |
 
 ```bash
-POTATO_CONTEXT_WINDOW=32768 curl -fsSL https://raw.githubusercontent.com/potato-os/core/main/bin/install_openclaw.sh | sudo bash
+CAMOTE_CONTEXT_WINDOW=32768 curl -fsSL https://raw.githubusercontent.com/camote-os/core/main/bin/install_openclaw.sh | sudo bash
 ```
 
 The configuration lives at `~/.openclaw/openclaw.json`. The gateway token (needed to access the dashboard) is stored there under `gateway.auth.token`.
@@ -94,7 +94,7 @@ The configuration lives at `~/.openclaw/openclaw.json`. The gateway token (neede
 To remove OpenClaw completely:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/potato-os/core/main/bin/uninstall_openclaw.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/camote-os/core/main/bin/uninstall_openclaw.sh | sudo bash
 ```
 
 This stops the gateway, removes the package, restores disabled skills, and cleans up configuration. Node.js is kept by default — set `REMOVE_NODEJS=1` to remove it too.
@@ -106,7 +106,7 @@ This stops the gateway, removes the package, restores disabled skills, and clean
 - Restart it with `systemctl --user restart openclaw-gateway`
 
 **Model not responding:**
-- Make sure Potato OS is running and the model is loaded — check `http://potato.local` for a green **CONNECTED** status
+- Make sure Camote OS is running and the model is loaded — check `http://camote.local` for a green **CONNECTED** status
 
 **Lost your dashboard token:**
 - Open the terminal and run: `grep token ~/.openclaw/openclaw.json`

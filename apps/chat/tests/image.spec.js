@@ -16,8 +16,8 @@ const {
 
 test("large image selection shows loading phases and optimization metadata", async ({ page }) => {
   await page.addInitScript(() => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 300;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 350;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 300;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 350;
   });
 
   // Mock completion route with a delay so prefill UI is reliably visible
@@ -338,7 +338,7 @@ test("image-send failures show friendly guidance and leave the composer ready fo
 
 test("cancel image generation uses cancel endpoint and avoids restart endpoint", async ({ page }) => {
   await page.addInitScript(() => {
-    window.__POTATO_CANCEL_RECOVERY_DELAY_MS__ = 250;
+    window.__CAMOTE_CANCEL_RECOVERY_DELAY_MS__ = 250;
   });
   // Hold the response so the request stays in-flight until cancel fires
   await page.route("**/v1/chat/completions", () => {});

@@ -11,13 +11,13 @@ Refs #24
 
 **Critical caveat**: those benchmarks were run on Snapdragon 8 Gen 3 (ARMv9 with i8mm and SME instructions). The Pi 5's Cortex-A76 is ARMv8.2 — it has NEON and sdot but *not* i8mm or SME. The real-world advantage on Pi 5 will be smaller. This spike measures how much actually transfers.
 
-## Why MNN is interesting for Potato OS
+## Why MNN is interesting for Camote OS
 
 - Alibaba ships MNN in production across their mobile apps — it's not a research project
 - Native ARM kernel optimizations (NEON, sdot, FP16) usable on Pi 5
 - DRAM-Flash hybrid storage can offload embeddings to disk (~15% DRAM savings)
 - Fused transformer ops reduce memory bandwidth pressure
-- Active development with Qwen-first support (same model family Potato already uses)
+- Active development with Qwen-first support (same model family Camote already uses)
 
 ## Model path
 
@@ -158,7 +158,7 @@ The optional 5th argument disables thinking mode for Qwen3 models (any non-empty
 | Community models | ~208 pre-converted | Thousands of GGUF models |
 | Documentation | Primarily Chinese | English-first, extensive |
 
-MNN ships an optional `mls serve` binary (built with `BUILD_MLS=ON` + OpenSSL) that exposes chat-completion and streaming endpoints. This was not tested in this spike (we used `llm_demo` for benchmarking), but it significantly reduces the integration gap for Potato OS — no custom HTTP wrapper needed.
+MNN ships an optional `mls serve` binary (built with `BUILD_MLS=ON` + OpenSSL) that exposes chat-completion and streaming endpoints. This was not tested in this spike (we used `llm_demo` for benchmarking), but it significantly reduces the integration gap for Camote OS — no custom HTTP wrapper needed.
 
 ## Benchmark methodology
 

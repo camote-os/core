@@ -1,6 +1,6 @@
 # Gemma 4 Pi Benchmark — 2026-04-04
 
-> **Status: Experimental.** Gemma 4 support on Potato OS is early-stage. The ik_llama runtime only supports 26B-A4B; E2B/E4B fall back to llama_cpp. Proper Gemma 4 support (including ByteShape quants and full ik_llama coverage) is pending upstream work.
+> **Status: Experimental.** Gemma 4 support on Camote OS is early-stage. The ik_llama runtime only supports 26B-A4B; E2B/E4B fall back to llama_cpp. Proper Gemma 4 support (including ByteShape quants and full ik_llama coverage) is pending upstream work.
 
 Spike: #274
 
@@ -62,7 +62,7 @@ Spike: #274
 
 - **Prompt t/s (T1 → T2+)**: T1 is the first turn (no cached context). T2+ is the average of turns 2–5, where prior conversation history is in KV cache. Higher T2+ reflects cache reuse, not a warmup effect.
 - **ik_llama 26B-A4B only**: The ik_llama Gemma 4 WIP branch (upstream `ik/gemma4`) crashes on E2B/E4B with `GGML_ASSERT(ggml_can_repeat(b, a))`. Only 26B-A4B loads successfully. E2B/E4B fall back to llama_cpp.
-- **Pi 5 8GB 26B OOM on llama-bench**: llama-bench OOM-kills on 26B with 8 GB RAM despite mmap=1. The `universal` llama_cpp profile appears to load model weights into anonymous memory rather than file-backed pages. The chat benchmark (via llama-server) completes because Potato manages memory differently, but at 1.9 t/s with full swap.
+- **Pi 5 8GB 26B OOM on llama-bench**: llama-bench OOM-kills on 26B with 8 GB RAM despite mmap=1. The `universal` llama_cpp profile appears to load model weights into anonymous memory rather than file-backed pages. The chat benchmark (via llama-server) completes because Camote manages memory differently, but at 1.9 t/s with full swap.
 - **Pi 4 E4B timeout**: At 0.87 t/s generation, a single 512-token response takes ~10 minutes. The 600s per-turn timeout was exceeded.
 - **Pi 4 prompt t/s decreases on later turns**: Unlike Pi 5, Pi 4 shows slower prompt processing on later turns (5.3 → 3.4 t/s). Likely memory bandwidth saturation as the KV cache grows on the older architecture.
 

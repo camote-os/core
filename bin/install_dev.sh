@@ -2,29 +2,29 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TARGET_ROOT="${POTATO_TARGET_ROOT:-/opt/potato}"
+TARGET_ROOT="${CAMOTE_TARGET_ROOT:-/opt/camote}"
 SERVICE_DIR="/etc/systemd/system"
-POTATO_USER="${POTATO_USER:-potato}"
-POTATO_GROUP="${POTATO_GROUP:-potato}"
-POTATO_HOSTNAME="${POTATO_HOSTNAME:-potato}"
-POTATO_ENFORCE_HOSTNAME="${POTATO_ENFORCE_HOSTNAME:-1}"
-# Opt-in HTTPS: when POTATO_TLS=1, serve the portal over TLS with a
+CAMOTE_USER="${CAMOTE_USER:-camote}"
+CAMOTE_GROUP="${CAMOTE_GROUP:-camote}"
+CAMOTE_HOSTNAME="${CAMOTE_HOSTNAME:-camote}"
+CAMOTE_ENFORCE_HOSTNAME="${CAMOTE_ENFORCE_HOSTNAME:-1}"
+# Opt-in HTTPS: when CAMOTE_TLS=1, serve the portal over TLS with a
 # self-signed cert (see docs/tls.md). Default is plain HTTP.
-POTATO_TLS="${POTATO_TLS:-0}"
-LLAMA_RUNTIME_DIR="${POTATO_LLAMA_RUNTIME_DIR:-${TARGET_ROOT}/llama}"
-LLAMA_BUNDLE_ROOT="${POTATO_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
-LLAMA_BUNDLE_SRC="${POTATO_LLAMA_BUNDLE_SRC:-}"
+CAMOTE_TLS="${CAMOTE_TLS:-0}"
+LLAMA_RUNTIME_DIR="${CAMOTE_LLAMA_RUNTIME_DIR:-${TARGET_ROOT}/llama}"
+LLAMA_BUNDLE_ROOT="${CAMOTE_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
+LLAMA_BUNDLE_SRC="${CAMOTE_LLAMA_BUNDLE_SRC:-}"
 # Optional path to a local clone of potato-os/apps for non-core apps.
-APPS_REPO="${POTATO_APPS_REPO:-}"
+APPS_REPO="${CAMOTE_APPS_REPO:-}"
 # Auto-detect runtime family from hardware if not explicitly set.
 # Pi 4 cannot run ik_llama (requires ARMv8.2-A dot product instructions).
-# When POTATO_LLAMA_BUNDLE_SRC is set, read the family from the bundle's
+# When CAMOTE_LLAMA_BUNDLE_SRC is set, read the family from the bundle's
 # runtime.json so the slot dir matches the actual bundle contents.
-if [ -n "${POTATO_LLAMA_RUNTIME_FAMILY:-}" ]; then
-  LLAMA_RUNTIME_FAMILY="${POTATO_LLAMA_RUNTIME_FAMILY}"
-elif [ -n "${POTATO_LLAMA_BUNDLE_SRC:-}" ] && [ -f "${POTATO_LLAMA_BUNDLE_SRC}/runtime.json" ]; then
+if [ -n "${CAMOTE_LLAMA_RUNTIME_FAMILY:-}" ]; then
+  LLAMA_RUNTIME_FAMILY="${CAMOTE_LLAMA_RUNTIME_FAMILY}"
+elif [ -n "${CAMOTE_LLAMA_BUNDLE_SRC:-}" ] && [ -f "${CAMOTE_LLAMA_BUNDLE_SRC}/runtime.json" ]; then
   # Read family from the bundle metadata (grep+sed; no deps beyond coreutils).
-  LLAMA_RUNTIME_FAMILY="$(grep -o '"family"[[:space:]]*:[[:space:]]*"[^"]*"' "${POTATO_LLAMA_BUNDLE_SRC}/runtime.json" 2>/dev/null | sed 's/.*"family"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/' || echo "ik_llama")"
+  LLAMA_RUNTIME_FAMILY="$(grep -o '"family"[[:space:]]*:[[:space:]]*"[^"]*"' "${CAMOTE_LLAMA_BUNDLE_SRC}/runtime.json" 2>/dev/null | sed 's/.*"family"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/' || echo "ik_llama")"
   [ -z "${LLAMA_RUNTIME_FAMILY}" ] && LLAMA_RUNTIME_FAMILY="ik_llama"
 else
   _pi_model="$(tr -d '\000' < /proc/device-tree/model 2>/dev/null || true)"
@@ -34,7 +34,7 @@ else
     LLAMA_RUNTIME_FAMILY="ik_llama"
   fi
 fi
-REQUIRE_LLAMA_BUNDLE="${POTATO_REQUIRE_LLAMA_BUNDLE:-1}"
+REQUIRE_LLAMA_BUNDLE="${CAMOTE_REQUIRE_LLAMA_BUNDLE:-1}"
 
 # Source shared release download helpers
 if [ -f "${REPO_ROOT}/bin/lib/runtime_release.sh" ]; then
@@ -122,14 +122,14 @@ run_sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
   rsync \
   libvulkan1
 
-if [ "${POTATO_ENFORCE_HOSTNAME}" = "1" ]; then
+if [ "${CAMOTE_ENFORCE_HOSTNAME}" = "1" ]; then
   current_hostname="$(hostnamectl --static 2>/dev/null || hostname)"
-  if [ "${current_hostname}" != "${POTATO_HOSTNAME}" ]; then
-    run_sudo hostnamectl set-hostname "${POTATO_HOSTNAME}"
+  if [ "${current_hostname}" != "${CAMOTE_HOSTNAME}" ]; then
+    run_sudo hostnamectl set-hostname "${CAMOTE_HOSTNAME}"
   fi
 
   hosts_tmp="$(mktemp)"
-  run_sudo cat /etc/hosts | awk -v hostname="${POTATO_HOSTNAME}" '
+  run_sudo cat /etc/hosts | awk -v hostname="${CAMOTE_HOSTNAME}" '
     BEGIN { printed = 0 }
     /^127\.0\.1\.1[[:space:]]/ {
       if (!printed) {
@@ -150,22 +150,22 @@ if [ "${POTATO_ENFORCE_HOSTNAME}" = "1" ]; then
 
   if [ -f /etc/avahi/avahi-daemon.conf ]; then
     if grep -q '^[#[:space:]]*host-name=' /etc/avahi/avahi-daemon.conf; then
-      run_sudo sed -i "s/^[#[:space:]]*host-name=.*/host-name=${POTATO_HOSTNAME}/" /etc/avahi/avahi-daemon.conf
+      run_sudo sed -i "s/^[#[:space:]]*host-name=.*/host-name=${CAMOTE_HOSTNAME}/" /etc/avahi/avahi-daemon.conf
     else
-      run_sudo sh -c "printf '\nhost-name=${POTATO_HOSTNAME}\n' >> /etc/avahi/avahi-daemon.conf"
+      run_sudo sh -c "printf '\nhost-name=${CAMOTE_HOSTNAME}\n' >> /etc/avahi/avahi-daemon.conf"
     fi
   fi
 fi
 
-if ! getent group "${POTATO_GROUP}" >/dev/null; then
-  run_sudo groupadd --system "${POTATO_GROUP}"
+if ! getent group "${CAMOTE_GROUP}" >/dev/null; then
+  run_sudo groupadd --system "${CAMOTE_GROUP}"
 fi
 
-if ! id -u "${POTATO_USER}" >/dev/null 2>&1; then
-  run_sudo useradd --system --home "${TARGET_ROOT}" --shell /usr/sbin/nologin --gid "${POTATO_GROUP}" "${POTATO_USER}"
+if ! id -u "${CAMOTE_USER}" >/dev/null 2>&1; then
+  run_sudo useradd --system --home "${TARGET_ROOT}" --shell /usr/sbin/nologin --gid "${CAMOTE_GROUP}" "${CAMOTE_USER}"
 fi
 if getent group video >/dev/null 2>&1; then
-  run_sudo usermod -a -G video "${POTATO_USER}"
+  run_sudo usermod -a -G video "${CAMOTE_USER}"
 fi
 
 run_sudo mkdir -p "${TARGET_ROOT}"/{bin,core,apps,models,state,config,llama,data}
@@ -176,8 +176,8 @@ run_sudo rsync -a "${REPO_ROOT}/core/" "${TARGET_ROOT}/core/"
 run_sudo rsync -a "${REPO_ROOT}/bin/" "${TARGET_ROOT}/bin/"
 # Deploy selected apps (default: chat only). Chat is always included —
 # /v1/chat/completions is a platform endpoint other apps depend on.
-POTATO_IMAGE_APPS="${POTATO_IMAGE_APPS:-chat}"
-IFS=',' read -ra _selected_apps <<< "${POTATO_IMAGE_APPS}"
+CAMOTE_IMAGE_APPS="${CAMOTE_IMAGE_APPS:-chat}"
+IFS=',' read -ra _selected_apps <<< "${CAMOTE_IMAGE_APPS}"
 _has_chat=false
 for _a in "${_selected_apps[@]}"; do [ "$_a" = "chat" ] && _has_chat=true; done
 if [ "$_has_chat" = "false" ]; then
@@ -213,7 +213,7 @@ for _app_name in "${_selected_apps[@]}"; do
     if [ -n "${APPS_REPO}" ]; then
       printf '  Checked: %s/apps/%s\n' "${APPS_REPO}" "${_app_name}" >&2
     else
-      printf '  Hint: set POTATO_APPS_REPO to a local clone of potato-os/apps\n' >&2
+      printf '  Hint: set CAMOTE_APPS_REPO to a local clone of potato-os/apps\n' >&2
     fi
     exit 1
   fi
@@ -224,14 +224,14 @@ fi
 run_sudo install -m 0644 "${REPO_ROOT}/requirements.txt" "${TARGET_ROOT}/core/requirements.txt"
 
 run_sudo chmod +x "${TARGET_ROOT}"/bin/*.sh
-run_sudo chmod +x "${TARGET_ROOT}/bin/potatoctl"
-run_sudo chmod +x "${TARGET_ROOT}/bin/potato-web-shell"
-# Expose the management CLI on PATH so `potatoctl` works out of the box for any
+run_sudo chmod +x "${TARGET_ROOT}/bin/camotectl"
+run_sudo chmod +x "${TARGET_ROOT}/bin/camote-web-shell"
+# Expose the management CLI on PATH so `camotectl` works out of the box for any
 # user (/usr/local/bin is on the default PATH), no manual ~/.bashrc edits.
-run_sudo ln -sf "${TARGET_ROOT}/bin/potatoctl" /usr/local/bin/potatoctl
-run_sudo install -m 0644 "${REPO_ROOT}/systemd/potato.service" "${SERVICE_DIR}/potato.service"
-run_sudo install -m 0644 "${REPO_ROOT}/systemd/potato-firstboot.service" "${SERVICE_DIR}/potato-firstboot.service"
-run_sudo install -m 0644 "${REPO_ROOT}/systemd/potato-runtime-reset.service" "${SERVICE_DIR}/potato-runtime-reset.service"
+run_sudo ln -sf "${TARGET_ROOT}/bin/camotectl" /usr/local/bin/camotectl
+run_sudo install -m 0644 "${REPO_ROOT}/systemd/camote.service" "${SERVICE_DIR}/camote.service"
+run_sudo install -m 0644 "${REPO_ROOT}/systemd/camote-firstboot.service" "${SERVICE_DIR}/camote-firstboot.service"
+run_sudo install -m 0644 "${REPO_ROOT}/systemd/camote-runtime-reset.service" "${SERVICE_DIR}/camote-runtime-reset.service"
 
 bundle_src="$(resolve_llama_bundle_src || true)"
 if [ -n "${bundle_src}" ] && [ -x "${bundle_src}/bin/llama-server" ] && [ -d "${bundle_src}/lib" ]; then
@@ -248,7 +248,7 @@ if [ -n "${bundle_src}" ] && [ -x "${bundle_src}/bin/llama-server" ] && [ -d "${
   run_sudo chmod +x "${slot_dir}/bin/llama-server"
   printf 'Installed llama runtime: %s -> %s (family: %s, slot: %s)\n' "${bundle_src}" "${LLAMA_RUNTIME_DIR}" "${LLAMA_RUNTIME_FAMILY}" "${slot_dir}"
 else
-  msg="llama runtime not found. Expected at ${LLAMA_BUNDLE_ROOT}/runtimes/${LLAMA_RUNTIME_FAMILY}/ or set POTATO_LLAMA_BUNDLE_SRC."
+  msg="llama runtime not found. Expected at ${LLAMA_BUNDLE_ROOT}/runtimes/${LLAMA_RUNTIME_FAMILY}/ or set CAMOTE_LLAMA_BUNDLE_SRC."
   if [ "${REQUIRE_LLAMA_BUNDLE}" = "1" ]; then
     printf 'ERROR: %s\n' "${msg}" >&2
     exit 1
@@ -292,63 +292,63 @@ for _app_name in "${_selected_apps[@]}"; do
   _app_installer="${TARGET_ROOT}/apps/${_app_name}/install.sh"
   if [ -f "${_app_installer}" ]; then
     printf 'Running install hook for app: %s\n' "${_app_name}"
-    POTATO_TARGET_ROOT="${TARGET_ROOT}" POTATO_USER="${POTATO_USER}" POTATO_GROUP="${POTATO_GROUP}" \
+    CAMOTE_TARGET_ROOT="${TARGET_ROOT}" CAMOTE_USER="${CAMOTE_USER}" CAMOTE_GROUP="${CAMOTE_GROUP}" \
       run_sudo bash "${_app_installer}"
   fi
 done
 
-run_sudo chown -R "${POTATO_USER}:${POTATO_GROUP}" "${TARGET_ROOT}"
+run_sudo chown -R "${CAMOTE_USER}:${CAMOTE_GROUP}" "${TARGET_ROOT}"
 normalize_runtime_dir_permissions
 
-if [ "${POTATO_TLS}" = "1" ]; then
+if [ "${CAMOTE_TLS}" = "1" ]; then
   # HTTPS: generate a self-signed cert and install the TLS server block.
-  run_sudo "${TARGET_ROOT}/bin/gen_tls_cert.sh" "${TARGET_ROOT}/state/tls" "${POTATO_HOSTNAME}"
-  run_sudo chown -R "${POTATO_USER}:${POTATO_GROUP}" "${TARGET_ROOT}/state/tls"
-  if [ -f "${TARGET_ROOT}/nginx/potato-tls.conf" ]; then
-    run_sudo install -m 0644 "${TARGET_ROOT}/nginx/potato-tls.conf" /etc/nginx/sites-available/potato
-    run_sudo ln -sf /etc/nginx/sites-available/potato /etc/nginx/sites-enabled/potato
+  run_sudo "${TARGET_ROOT}/bin/gen_tls_cert.sh" "${TARGET_ROOT}/state/tls" "${CAMOTE_HOSTNAME}"
+  run_sudo chown -R "${CAMOTE_USER}:${CAMOTE_GROUP}" "${TARGET_ROOT}/state/tls"
+  if [ -f "${TARGET_ROOT}/nginx/camote-tls.conf" ]; then
+    run_sudo install -m 0644 "${TARGET_ROOT}/nginx/camote-tls.conf" /etc/nginx/sites-available/camote
+    run_sudo ln -sf /etc/nginx/sites-available/camote /etc/nginx/sites-enabled/camote
     run_sudo rm -f /etc/nginx/sites-enabled/default
     run_sudo nginx -t
-    printf 'HTTPS enabled — portal will be reachable at https://%s.local/\n' "${POTATO_HOSTNAME}"
+    printf 'HTTPS enabled — portal will be reachable at https://%s.local/\n' "${CAMOTE_HOSTNAME}"
   fi
-elif [ -f "${TARGET_ROOT}/nginx/potato.conf" ]; then
-  run_sudo install -m 0644 "${TARGET_ROOT}/nginx/potato.conf" /etc/nginx/sites-available/potato
-  run_sudo ln -sf /etc/nginx/sites-available/potato /etc/nginx/sites-enabled/potato
+elif [ -f "${TARGET_ROOT}/nginx/camote.conf" ]; then
+  run_sudo install -m 0644 "${TARGET_ROOT}/nginx/camote.conf" /etc/nginx/sites-available/camote
+  run_sudo ln -sf /etc/nginx/sites-available/camote /etc/nginx/sites-enabled/camote
   run_sudo rm -f /etc/nginx/sites-enabled/default
   run_sudo nginx -t
 fi
 
 sudoers_tmp="$(mktemp)"
 cat > "${sudoers_tmp}" <<'SUDOERS'
-potato ALL=(root) NOPASSWD: /bin/systemctl start --no-block potato-runtime-reset.service
-potato ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block potato-runtime-reset.service
+camote ALL=(root) NOPASSWD: /bin/systemctl start --no-block camote-runtime-reset.service
+camote ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block camote-runtime-reset.service
 SUDOERS
-run_sudo install -m 0440 "${sudoers_tmp}" /etc/sudoers.d/potato-runtime-reset
+run_sudo install -m 0440 "${sudoers_tmp}" /etc/sudoers.d/camote-runtime-reset
 rm -f "${sudoers_tmp}"
 
 sudoers_terminal_tmp="$(mktemp)"
 cat > "${sudoers_terminal_tmp}" <<'SUDOERS'
-potato ALL=(pi) NOPASSWD: /opt/potato/bin/potato-web-shell
+camote ALL=(pi) NOPASSWD: /opt/camote/bin/camote-web-shell
 SUDOERS
-run_sudo install -m 0440 "${sudoers_terminal_tmp}" /etc/sudoers.d/potato-terminal
+run_sudo install -m 0440 "${sudoers_terminal_tmp}" /etc/sudoers.d/camote-terminal
 rm -f "${sudoers_terminal_tmp}"
 
 sudoers_ota_tmp="$(mktemp)"
 cat > "${sudoers_ota_tmp}" <<'SUDOERS'
-potato ALL=(root) NOPASSWD: /bin/chown -R potato\:potato /opt/potato/core
-potato ALL=(root) NOPASSWD: /usr/bin/chown -R potato\:potato /opt/potato/core
-potato ALL=(root) NOPASSWD: /bin/chown -R potato\:potato /opt/potato/bin
-potato ALL=(root) NOPASSWD: /usr/bin/chown -R potato\:potato /opt/potato/bin
-potato ALL=(root) NOPASSWD: /bin/chown -R potato\:potato /opt/potato/apps
-potato ALL=(root) NOPASSWD: /usr/bin/chown -R potato\:potato /opt/potato/apps
+camote ALL=(root) NOPASSWD: /bin/chown -R camote\:camote /opt/camote/core
+camote ALL=(root) NOPASSWD: /usr/bin/chown -R camote\:camote /opt/camote/core
+camote ALL=(root) NOPASSWD: /bin/chown -R camote\:camote /opt/camote/bin
+camote ALL=(root) NOPASSWD: /usr/bin/chown -R camote\:camote /opt/camote/bin
+camote ALL=(root) NOPASSWD: /bin/chown -R camote\:camote /opt/camote/apps
+camote ALL=(root) NOPASSWD: /usr/bin/chown -R camote\:camote /opt/camote/apps
 SUDOERS
-run_sudo install -m 0440 "${sudoers_ota_tmp}" /etc/sudoers.d/potato-ota-repair
+run_sudo install -m 0440 "${sudoers_ota_tmp}" /etc/sudoers.d/camote-ota-repair
 rm -f "${sudoers_ota_tmp}"
 
 run_sudo systemctl daemon-reload
-run_sudo systemctl enable avahi-daemon nginx potato-firstboot.service potato.service
-run_sudo systemctl restart avahi-daemon nginx potato-firstboot.service potato.service
+run_sudo systemctl enable avahi-daemon nginx camote-firstboot.service camote.service
+run_sudo systemctl restart avahi-daemon nginx camote-firstboot.service camote.service
 
 printf 'Install complete.\n'
-printf 'Status: systemctl status potato --no-pager\n'
-printf 'Logs: journalctl -u potato -e\n'
+printf 'Status: systemctl status camote --no-pager\n'
+printf 'Logs: journalctl -u camote -e\n'

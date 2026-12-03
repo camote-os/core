@@ -4,16 +4,16 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PI_USER="${PI_USER:-pi}"
 PI_PASSWORD="${PI_PASSWORD:-raspberry}"
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 PI_SCHEME="${PI_SCHEME:-http}"
 PI_PORT="${PI_PORT:-80}"
-SKIP_OPEN="${POTATO_SKIP_OPEN:-0}"
-RESET_SSH_HOST_KEYS="${POTATO_QA_RESET_SSH_HOST_KEYS:-1}"
+SKIP_OPEN="${CAMOTE_SKIP_OPEN:-0}"
+RESET_SSH_HOST_KEYS="${CAMOTE_QA_RESET_SSH_HOST_KEYS:-1}"
 PI_SSH_OPTIONS="${PI_SSH_OPTIONS:--o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null -o LogLevel=ERROR}"
-REAL_QA_MODE="${POTATO_REAL_QA_MODE:-full}"
-MEMORY_PREFLIGHT="${POTATO_QA_MEMORY_PREFLIGHT:-1}"
-SWAP_RECLAIM="${POTATO_QA_SWAP_RECLAIM:-0}"
+REAL_QA_MODE="${CAMOTE_REAL_QA_MODE:-full}"
+MEMORY_PREFLIGHT="${CAMOTE_QA_MEMORY_PREFLIGHT:-1}"
+SWAP_RECLAIM="${CAMOTE_QA_SWAP_RECLAIM:-0}"
 
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -25,7 +25,7 @@ require_cmd() {
 open_url() {
   local target_url="$1"
   if [ "${SKIP_OPEN}" = "1" ]; then
-    echo "POTATO_SKIP_OPEN=1, not opening browser. URL: ${target_url}"
+    echo "CAMOTE_SKIP_OPEN=1, not opening browser. URL: ${target_url}"
     return
   fi
   if command -v open >/dev/null 2>&1; then
@@ -62,7 +62,7 @@ pick_host() {
 
 run_memory_preflight() {
   if [ "${MEMORY_PREFLIGHT}" != "1" ]; then
-    echo "POTATO_QA_MEMORY_PREFLIGHT=0, skipping Pi memory preflight."
+    echo "CAMOTE_QA_MEMORY_PREFLIGHT=0, skipping Pi memory preflight."
     return
   fi
 
@@ -78,7 +78,7 @@ run_memory_preflight() {
   read -r -a SSH_OPTION_ARGS <<< "${PI_SSH_OPTIONS}"
   echo "Running Pi memory preflight on ${target_host} (drop caches + safe swap reset)..."
   if [ "${SWAP_RECLAIM}" != "1" ]; then
-    echo "Swap reclaim disabled (set POTATO_QA_SWAP_RECLAIM=1 to enable swapoff/swapon)."
+    echo "Swap reclaim disabled (set CAMOTE_QA_SWAP_RECLAIM=1 to enable swapoff/swapon)."
   fi
   SSHPASS="${PI_PASSWORD}" sshpass -e ssh "${SSH_OPTION_ARGS[@]}" "${PI_USER}@${target_host}" \
     "set -euo pipefail; \
@@ -119,14 +119,14 @@ fi
 if [ "${RESET_SSH_HOST_KEYS}" = "1" ]; then
   require_cmd ssh-keygen
   echo "Resetting stale SSH host keys for QA targets..."
-  clear_known_host_entry "potato.local"
+  clear_known_host_entry "camote.local"
   clear_known_host_entry "${PI_HOST_PRIMARY}"
   clear_known_host_entry "${PI_HOST_FALLBACK}"
 fi
 
 if [ "${REAL_QA_MODE}" = "fast" ]; then
   echo "Running fast real-Pi QA mode (no deploy/reinstall, no model-health wait)."
-  echo "Set POTATO_REAL_QA_MODE=full for full deploy + strict smoke."
+  echo "Set CAMOTE_REAL_QA_MODE=full for full deploy + strict smoke."
   exec "${PROJECT_ROOT}/lite_real_manual_qa"
 fi
 

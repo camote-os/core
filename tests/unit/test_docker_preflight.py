@@ -72,8 +72,8 @@ def _gb_to_1k_blocks(gb: float) -> int:
 
 
 def test_preflight_fails_below_minimum(monkeypatch):
-    monkeypatch.delenv("POTATO_SKIP_SPACE_PREFLIGHT", raising=False)
-    monkeypatch.delenv("POTATO_DOCKER_MIN_SPACE_GB", raising=False)
+    monkeypatch.delenv("CAMOTE_SKIP_SPACE_PREFLIGHT", raising=False)
+    monkeypatch.delenv("CAMOTE_DOCKER_MIN_SPACE_GB", raising=False)
     blocks = _gb_to_1k_blocks(4.0)
     with patch("image.build_all.run_capture", return_value=_mock_df_result(blocks)):
         with pytest.raises(RuntimeError, match=rf"{DOCKER_MIN_SPACE_GB} GB"):
@@ -81,9 +81,9 @@ def test_preflight_fails_below_minimum(monkeypatch):
 
 
 def test_preflight_warns_below_warning_threshold(monkeypatch, capsys):
-    monkeypatch.delenv("POTATO_SKIP_SPACE_PREFLIGHT", raising=False)
-    monkeypatch.delenv("POTATO_DOCKER_MIN_SPACE_GB", raising=False)
-    monkeypatch.delenv("POTATO_DOCKER_WARN_SPACE_GB", raising=False)
+    monkeypatch.delenv("CAMOTE_SKIP_SPACE_PREFLIGHT", raising=False)
+    monkeypatch.delenv("CAMOTE_DOCKER_MIN_SPACE_GB", raising=False)
+    monkeypatch.delenv("CAMOTE_DOCKER_WARN_SPACE_GB", raising=False)
     blocks = _gb_to_1k_blocks(10.0)
     with patch("image.build_all.run_capture", return_value=_mock_df_result(blocks)):
         check_docker_disk_space()  # should NOT raise
@@ -93,9 +93,9 @@ def test_preflight_warns_below_warning_threshold(monkeypatch, capsys):
 
 
 def test_preflight_passes_with_sufficient_space(monkeypatch, capsys):
-    monkeypatch.delenv("POTATO_SKIP_SPACE_PREFLIGHT", raising=False)
-    monkeypatch.delenv("POTATO_DOCKER_MIN_SPACE_GB", raising=False)
-    monkeypatch.delenv("POTATO_DOCKER_WARN_SPACE_GB", raising=False)
+    monkeypatch.delenv("CAMOTE_SKIP_SPACE_PREFLIGHT", raising=False)
+    monkeypatch.delenv("CAMOTE_DOCKER_MIN_SPACE_GB", raising=False)
+    monkeypatch.delenv("CAMOTE_DOCKER_WARN_SPACE_GB", raising=False)
     blocks = _gb_to_1k_blocks(20.0)
     with patch("image.build_all.run_capture", return_value=_mock_df_result(blocks)):
         check_docker_disk_space()  # should NOT raise
@@ -104,7 +104,7 @@ def test_preflight_passes_with_sufficient_space(monkeypatch, capsys):
 
 
 def test_preflight_skips_when_docker_run_fails(monkeypatch, capsys):
-    monkeypatch.delenv("POTATO_SKIP_SPACE_PREFLIGHT", raising=False)
+    monkeypatch.delenv("CAMOTE_SKIP_SPACE_PREFLIGHT", raising=False)
     failed = subprocess.CompletedProcess([], returncode=1, stdout="", stderr="error")
     with patch("image.build_all.run_capture", return_value=failed):
         check_docker_disk_space()  # should NOT raise
@@ -113,7 +113,7 @@ def test_preflight_skips_when_docker_run_fails(monkeypatch, capsys):
 
 
 def test_preflight_respects_skip_env_var(monkeypatch, capsys):
-    monkeypatch.setenv("POTATO_SKIP_SPACE_PREFLIGHT", "1")
+    monkeypatch.setenv("CAMOTE_SKIP_SPACE_PREFLIGHT", "1")
     with patch("image.build_all.run_capture") as mock_run:
         check_docker_disk_space()
         mock_run.assert_not_called()
@@ -122,9 +122,9 @@ def test_preflight_respects_skip_env_var(monkeypatch, capsys):
 
 
 def test_preflight_threshold_env_override(monkeypatch):
-    monkeypatch.delenv("POTATO_SKIP_SPACE_PREFLIGHT", raising=False)
-    monkeypatch.setenv("POTATO_DOCKER_MIN_SPACE_GB", "4")
-    monkeypatch.setenv("POTATO_DOCKER_WARN_SPACE_GB", "6")
+    monkeypatch.delenv("CAMOTE_SKIP_SPACE_PREFLIGHT", raising=False)
+    monkeypatch.setenv("CAMOTE_DOCKER_MIN_SPACE_GB", "4")
+    monkeypatch.setenv("CAMOTE_DOCKER_WARN_SPACE_GB", "6")
     blocks = _gb_to_1k_blocks(5.0)
     with patch("image.build_all.run_capture", return_value=_mock_df_result(blocks)):
         check_docker_disk_space()  # 5GB > 4GB custom minimum → should pass

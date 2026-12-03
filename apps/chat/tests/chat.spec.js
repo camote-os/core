@@ -16,8 +16,8 @@ const {
 
 test("shows staged prefill estimate before first token and clears after generation starts", async ({ page }) => {
   await page.addInitScript(() => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 300;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 350;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 300;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 350;
   });
   await page.route("**/v1/chat/completions", async (route) => {
     await new Promise((r) => setTimeout(r, 600));
@@ -28,7 +28,7 @@ test("shows staged prefill estimate before first token and clears after generati
   });
   await waitUntilReady(page);
 
-  await page.locator("#userPrompt").fill("Give me one sentence about Potato OS.");
+  await page.locator("#userPrompt").fill("Give me one sentence about Camote OS.");
   await page.locator("#userPrompt").press("Enter");
 
   const assistantPending = page.locator(".message-row.assistant .message-bubble.processing").last();
@@ -339,8 +339,8 @@ test("message actions copy assistant text and open the edit modal for user text"
 
 test("assistant actions stay hidden until the response is finished", async ({ page }) => {
   await page.addInitScript(() => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 300;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 250;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 300;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 250;
   });
   await waitUntilReady(page);
   await page.route("**/v1/chat/completions", async (route) => {
@@ -491,8 +491,8 @@ test("chat request sends stream true and messages array to the backend", async (
 test("mid-stream disconnect preserves partial markdown content and shows connection lost stats", async ({ page }) => {
   const partialMarkdown = "Here are **key facts**:\n\n- First point\n- Second `code`";
   await page.addInitScript((content) => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 100;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 100;
     const originalFetch = window.fetch;
     window.fetch = async function (url, opts) {
       if (typeof url === "string" && url.includes("/v1/chat/completions")) {
@@ -551,8 +551,8 @@ test("mid-stream disconnect preserves partial markdown content and shows connect
 test("mid-stream disconnect during reasoning-only output preserves thinking content", async ({ page }) => {
   const reasoningText = "Let me work through this step by step";
   await page.addInitScript((reasoning) => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 100;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 100;
     const originalFetch = window.fetch;
     window.fetch = async function (url, opts) {
       if (typeof url === "string" && url.includes("/v1/chat/completions")) {
@@ -596,8 +596,8 @@ test("mid-stream disconnect during reasoning-only output preserves thinking cont
 
 test("stream error before any tokens shows standard error message", async ({ page }) => {
   await page.addInitScript(() => {
-    window.__POTATO_PREFILL_FINISH_DURATION_MS__ = 100;
-    window.__POTATO_PREFILL_FINISH_HOLD_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ = 100;
+    window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ = 100;
     const originalFetch = window.fetch;
     window.fetch = async function (url, opts) {
       if (typeof url === "string" && url.includes("/v1/chat/completions")) {
@@ -653,7 +653,7 @@ test("busy runtime shows friendly message on 429", async ({ page }) => {
   await page.locator("#userPrompt").press("Enter");
 
   const bubble = page.locator(".message-row.assistant .message-bubble").last();
-  await expect(bubble).toContainText("Potato is busy");
+  await expect(bubble).toContainText("Camote is busy");
   await expect(page.locator("#sendBtn")).toHaveText("Send", { timeout: 5000 });
 });
 

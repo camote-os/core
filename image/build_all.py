@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def info(message: str) -> None:
-    print(f"[potato-image] {message}", flush=True)
+    print(f"[camote-image] {message}", flush=True)
 
 
 def run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -53,12 +53,12 @@ def _parse_df_available_bytes(df_output: str) -> int | None:
 
 def check_docker_disk_space() -> None:
     """Preflight: ensure Docker filesystem has enough free space for pi-gen."""
-    if os.getenv("POTATO_SKIP_SPACE_PREFLIGHT", "0") == "1":
-        info("Disk space preflight skipped (POTATO_SKIP_SPACE_PREFLIGHT=1).")
+    if os.getenv("CAMOTE_SKIP_SPACE_PREFLIGHT", "0") == "1":
+        info("Disk space preflight skipped (CAMOTE_SKIP_SPACE_PREFLIGHT=1).")
         return
 
-    min_gb = int(os.getenv("POTATO_DOCKER_MIN_SPACE_GB", str(DOCKER_MIN_SPACE_GB)))
-    warn_gb = int(os.getenv("POTATO_DOCKER_WARN_SPACE_GB", str(DOCKER_WARN_SPACE_GB)))
+    min_gb = int(os.getenv("CAMOTE_DOCKER_MIN_SPACE_GB", str(DOCKER_MIN_SPACE_GB)))
+    warn_gb = int(os.getenv("CAMOTE_DOCKER_WARN_SPACE_GB", str(DOCKER_WARN_SPACE_GB)))
 
     result = run_capture(["docker", "run", "--rm", "alpine", "df", "/"])
     if result.returncode != 0:
@@ -85,7 +85,7 @@ def check_docker_disk_space() -> None:
             "Recovery options:\n"
             "  1. Reclaim Docker space:  docker system prune --volumes\n"
             "  2. Increase Colima disk:  colima stop && colima start --disk 100\n"
-            "  3. Skip this check:       POTATO_SKIP_SPACE_PREFLIGHT=1\n"
+            "  3. Skip this check:       CAMOTE_SKIP_SPACE_PREFLIGHT=1\n"
             "\n"
             "See docs/building-images.md for details."
         )
@@ -164,28 +164,28 @@ def build_variant(repo_root: Path, variant: str, args: argparse.Namespace) -> No
         raise FileNotFoundError(f"Missing build script: {script_path}")
 
     env = os.environ.copy()
-    env["POTATO_PI_GEN_DIR"] = str(args.pi_gen_dir)
-    env["POTATO_SSH_USER"] = args.ssh_user
-    env["POTATO_SSH_PASSWORD"] = args.ssh_password
-    env["POTATO_HOSTNAME"] = args.hostname
+    env["CAMOTE_PI_GEN_DIR"] = str(args.pi_gen_dir)
+    env["CAMOTE_SSH_USER"] = args.ssh_user
+    env["CAMOTE_SSH_PASSWORD"] = args.ssh_password
+    env["CAMOTE_HOSTNAME"] = args.hostname
 
     if args.output_dir:
-        env["POTATO_IMAGE_OUTPUT_DIR"] = str(args.output_dir)
+        env["CAMOTE_IMAGE_OUTPUT_DIR"] = str(args.output_dir)
     if args.build_root:
-        env["POTATO_IMAGE_BUILD_ROOT"] = str(args.build_root)
+        env["CAMOTE_IMAGE_BUILD_ROOT"] = str(args.build_root)
     if args.cache_dir:
-        env["POTATO_IMAGE_CACHE_DIR"] = str(args.cache_dir)
+        env["CAMOTE_IMAGE_CACHE_DIR"] = str(args.cache_dir)
     if args.dry_run:
-        env["POTATO_IMAGE_DRY_RUN"] = "1"
+        env["CAMOTE_IMAGE_DRY_RUN"] = "1"
     if args.pi_gen_use_docker:
-        env["POTATO_PI_GEN_USE_DOCKER"] = "1"
+        env["CAMOTE_PI_GEN_USE_DOCKER"] = "1"
 
     if args.model_url:
-        env["POTATO_MODEL_URL"] = args.model_url
+        env["CAMOTE_MODEL_URL"] = args.model_url
     if args.full_model_path:
-        env["POTATO_FULL_MODEL_PATH"] = str(args.full_model_path)
+        env["CAMOTE_FULL_MODEL_PATH"] = str(args.full_model_path)
     if args.full_mmproj_path:
-        env["POTATO_FULL_MMPROJ_PATH"] = str(args.full_mmproj_path)
+        env["CAMOTE_FULL_MMPROJ_PATH"] = str(args.full_mmproj_path)
 
     run([str(script_path)], cwd=repo_root, env=env)
 
@@ -193,7 +193,7 @@ def build_variant(repo_root: Path, variant: str, args: argparse.Namespace) -> No
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "One-command builder for Potato single-flash images. "
+            "One-command builder for Camote single-flash images. "
             "It bootstraps/updates pi-gen and runs lite/full image builders."
         )
     )
@@ -205,8 +205,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--pi-gen-dir",
-        default=os.getenv("POTATO_PI_GEN_DIR", ".cache/pi-gen-arm64"),
-        help="Path to local pi-gen checkout (default: .cache/pi-gen-arm64 or POTATO_PI_GEN_DIR).",
+        default=os.getenv("CAMOTE_PI_GEN_DIR", ".cache/pi-gen-arm64"),
+        help="Path to local pi-gen checkout (default: .cache/pi-gen-arm64 or CAMOTE_PI_GEN_DIR).",
     )
     parser.add_argument(
         "--pi-gen-repo",
@@ -230,29 +230,29 @@ def parse_args() -> argparse.Namespace:
         help="On macOS, install/start Docker runtime via Homebrew+Colima before building.",
     )
     parser.add_argument("--dry-run", action="store_true", help="Prepare stage/config only, skip actual image build.")
-    parser.add_argument("--hostname", default=os.getenv("POTATO_HOSTNAME", "potato"), help="Image hostname.")
-    parser.add_argument("--ssh-user", default=os.getenv("POTATO_SSH_USER", "pi"), help="Default SSH username.")
+    parser.add_argument("--hostname", default=os.getenv("CAMOTE_HOSTNAME", "camote"), help="Image hostname.")
+    parser.add_argument("--ssh-user", default=os.getenv("CAMOTE_SSH_USER", "pi"), help="Default SSH username.")
     parser.add_argument(
         "--ssh-password",
-        default=os.getenv("POTATO_SSH_PASSWORD", "raspberry"),
+        default=os.getenv("CAMOTE_SSH_PASSWORD", "raspberry"),
         help="Default SSH password.",
     )
-    parser.add_argument("--output-dir", default=os.getenv("POTATO_IMAGE_OUTPUT_DIR"), help="Output artifact directory.")
-    parser.add_argument("--build-root", default=os.getenv("POTATO_IMAGE_BUILD_ROOT"), help="Temporary build root.")
-    parser.add_argument("--cache-dir", default=os.getenv("POTATO_IMAGE_CACHE_DIR"), help="Download cache directory.")
+    parser.add_argument("--output-dir", default=os.getenv("CAMOTE_IMAGE_OUTPUT_DIR"), help="Output artifact directory.")
+    parser.add_argument("--build-root", default=os.getenv("CAMOTE_IMAGE_BUILD_ROOT"), help="Temporary build root.")
+    parser.add_argument("--cache-dir", default=os.getenv("CAMOTE_IMAGE_CACHE_DIR"), help="Download cache directory.")
     parser.add_argument(
         "--model-url",
-        default=os.getenv("POTATO_MODEL_URL"),
+        default=os.getenv("CAMOTE_MODEL_URL"),
         help="Model URL override (used by build scripts when download is needed).",
     )
     parser.add_argument(
         "--full-model-path",
-        default=os.getenv("POTATO_FULL_MODEL_PATH"),
+        default=os.getenv("CAMOTE_FULL_MODEL_PATH"),
         help="Path to local model file for full image variant.",
     )
     parser.add_argument(
         "--full-mmproj-path",
-        default=os.getenv("POTATO_FULL_MMPROJ_PATH"),
+        default=os.getenv("CAMOTE_FULL_MMPROJ_PATH"),
         help="Path to local mmproj file for full image variant.",
     )
     return parser.parse_args()

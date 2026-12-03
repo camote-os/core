@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-CSRF = {"x-potato-csrf": "1", "origin": "http://testserver"}
+CSRF = {"x-camote-csrf": "1", "origin": "http://testserver"}
 
 
 def test_language_defaults_to_null(client):

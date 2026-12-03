@@ -42,7 +42,7 @@ def test_root_endpoint_serves_html(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "<!doctype html>" in response.text.lower()
-    assert "Potato" in response.text
+    assert "Camote" in response.text
 
 
 def test_platform_assets_exist():

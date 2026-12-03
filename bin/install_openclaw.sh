@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-contained OpenClaw installer for Potato OS.
+# Self-contained OpenClaw installer for Camote OS.
 # Designed to be run as: curl -fsSL <raw-url> | sudo bash
 #
 # All config is embedded — no external files needed.
@@ -7,21 +7,21 @@
 set -euo pipefail
 
 # ── Constants ──────────────────────────────────────────────────────────────────
-OPENCLAW_VERSION="${POTATO_OPENCLAW_VERSION:-2026.3.23}"
+OPENCLAW_VERSION="${CAMOTE_OPENCLAW_VERSION:-2026.3.23}"
 OPENCLAW_PORT=18789
 REQUIRED_NODE_MAJOR=22
 TARGET_NODE_MAJOR=24
-TARGET_ROOT="${POTATO_TARGET_ROOT:-/opt/potato}"
+TARGET_ROOT="${CAMOTE_TARGET_ROOT:-/opt/camote}"
 
 # ── Configurable context budget ────────────────────────────────────────────────
 # Tuned for 16k context windows. Override via env vars for larger models.
-CONTEXT_WINDOW="${POTATO_CONTEXT_WINDOW:-16384}"
-MAX_TOKENS="${POTATO_MAX_TOKENS:-4096}"
-BOOTSTRAP_MAX="${POTATO_BOOTSTRAP_MAX:-400}"
-BOOTSTRAP_TOTAL="${POTATO_BOOTSTRAP_TOTAL:-1200}"
-COMPACTION_RESERVE="${POTATO_COMPACTION_RESERVE:-8000}"
-COMPACTION_KEEP_RECENT="${POTATO_COMPACTION_KEEP_RECENT:-4000}"
-SKILLS_PROMPT_CHARS="${POTATO_SKILLS_PROMPT:-0}"
+CONTEXT_WINDOW="${CAMOTE_CONTEXT_WINDOW:-16384}"
+MAX_TOKENS="${CAMOTE_MAX_TOKENS:-4096}"
+BOOTSTRAP_MAX="${CAMOTE_BOOTSTRAP_MAX:-400}"
+BOOTSTRAP_TOTAL="${CAMOTE_BOOTSTRAP_TOTAL:-1200}"
+COMPACTION_RESERVE="${CAMOTE_COMPACTION_RESERVE:-8000}"
+COMPACTION_KEEP_RECENT="${CAMOTE_COMPACTION_KEEP_RECENT:-4000}"
+SKILLS_PROMPT_CHARS="${CAMOTE_SKILLS_PROMPT:-0}"
 
 # ── User detection ─────────────────────────────────────────────────────────────
 # When piped through `sudo bash`, SUDO_USER gives us the real caller.
@@ -41,11 +41,11 @@ if [ "$(uname -s)" != "Linux" ]; then
 fi
 
 if [ ! -d "${TARGET_ROOT}" ]; then
-  printf 'Error: Potato OS not found at %s. Install Potato OS first.\n' "${TARGET_ROOT}" >&2
+  printf 'Error: Camote OS not found at %s. Install Camote OS first.\n' "${TARGET_ROOT}" >&2
   exit 1
 fi
 
-printf '=== OpenClaw installer for Potato OS ===\n'
+printf '=== OpenClaw installer for Camote OS ===\n'
 printf 'User: %s  Home: %s  Version: %s\n\n' "${REAL_USER}" "${REAL_HOME}" "${OPENCLAW_VERSION}"
 
 # ── Phase 1: Node.js ──────────────────────────────────────────────────────────
@@ -89,9 +89,9 @@ WORKSPACE_DIR="${OPENCLAW_DIR}/workspace"
 mkdir -p "${WORKSPACE_DIR}"
 
 # Preserve existing config on upgrades — only deploy on fresh install.
-# Potato-owned compatibility fixes are migrated in-place on upgrades.
+# Camote-owned compatibility fixes are migrated in-place on upgrades.
 if [ -f "${OPENCLAW_DIR}/openclaw.json" ]; then
-  printf '[3/7] Existing OpenClaw config found, applying Potato migrations...\n'
+  printf '[3/7] Existing OpenClaw config found, applying Camote migrations...\n'
   GATEWAY_TOKEN="$(grep -oP '"token"\s*:\s*"\K[^"]+' "${OPENCLAW_DIR}/openclaw.json" 2>/dev/null || echo unknown)"
   CONFIG="${OPENCLAW_DIR}/openclaw.json"
 
@@ -104,24 +104,24 @@ if [ -f "${OPENCLAW_DIR}/openclaw.json" ]; then
     fi
   fi
 
-  # Migration: enable image input on the Potato-managed model only.
-  # Target the "Potato OS Local Model" entry, not any user-added models.
+  # Migration: enable image input on the Camote-managed model only.
+  # Target the "Camote OS Local Model" entry, not any user-added models.
   if python3 -c "
 import json, sys
 cfg = json.load(open('${CONFIG}'))
-models = cfg.get('models',{}).get('providers',{}).get('potato',{}).get('models',[])
-potato_model = next((m for m in models if m.get('id') == 'local'), None)
-if potato_model and potato_model.get('input') == ['text']:
-    potato_model['input'] = ['text', 'image']
+models = cfg.get('models',{}).get('providers',{}).get('camote',{}).get('models',[])
+camote_model = next((m for m in models if m.get('id') == 'local'), None)
+if camote_model and camote_model.get('input') == ['text']:
+    camote_model['input'] = ['text', 'image']
     json.dump(cfg, open('${CONFIG}', 'w'), indent=2)
     print('migrated')
 else:
     print('skip')
 " 2>/dev/null | grep -q migrated; then
-    printf '  migrated: enabled image input for Potato local model\n'
+    printf '  migrated: enabled image input for Camote local model\n'
   fi
 else
-  printf '[3/7] Deploying Potato OS config (fresh install)...\n'
+  printf '[3/7] Deploying Camote OS config (fresh install)...\n'
 
   # Build dynamic allowedOrigins from actual hostname + IPs + mDNS
   ORIGINS="\"http://localhost:${OPENCLAW_PORT}\", \"http://127.0.0.1:${OPENCLAW_PORT}\""
@@ -144,14 +144,14 @@ else
   "models": {
     "mode": "merge",
     "providers": {
-      "potato": {
+      "camote": {
         "baseUrl": "http://127.0.0.1:1983/v1",
         "apiKey": "not-needed",
         "api": "openai-completions",
         "models": [
           {
             "id": "local",
-            "name": "Potato OS Local Model",
+            "name": "Camote OS Local Model",
             "reasoning": false,
             "input": ["text", "image"],
             "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
@@ -164,7 +164,7 @@ else
   },
   "agents": {
     "defaults": {
-      "model": { "primary": "potato/local" },
+      "model": { "primary": "camote/local" },
       "skipBootstrap": true,
       "bootstrapMaxChars": ${BOOTSTRAP_MAX},
       "bootstrapTotalMaxChars": ${BOOTSTRAP_TOTAL},
@@ -342,7 +342,7 @@ else
   printf '⏳ Gateway may still be starting. Check: systemctl --user status openclaw-gateway\n\n'
 fi
 
-DASHBOARD_HOST="${PI_HOSTNAME:-potato}.local"
+DASHBOARD_HOST="${PI_HOSTNAME:-camote}.local"
 printf 'Dashboard:  http://%s:%s/#token=%s\n' "${DASHBOARD_HOST}" "${OPENCLAW_PORT}" "${GATEWAY_TOKEN}"
 printf 'Test:       su - %s -c "openclaw agent --local --agent main --message hi"\n' "${REAL_USER}"
-printf '\nContext budget: %s window / %s max tokens (override with POTATO_CONTEXT_WINDOW / POTATO_MAX_TOKENS)\n' "${CONTEXT_WINDOW}" "${MAX_TOKENS}"
+printf '\nContext budget: %s window / %s max tokens (override with CAMOTE_CONTEXT_WINDOW / CAMOTE_MAX_TOKENS)\n' "${CONTEXT_WINDOW}" "${MAX_TOKENS}"

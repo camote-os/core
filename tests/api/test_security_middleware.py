@@ -10,9 +10,9 @@ from core.security import host_is_public, is_host_allowed, url_download_allowed
 @pytest.mark.parametrize(
     "host",
     [
-        "potato.local",
-        "potato.local:1983",
-        "potato-a3f.local",
+        "camote.local",
+        "camote.local:1983",
+        "camote-a3f.local",
         "localhost",
         "localhost:8080",
         "127.0.0.1",
@@ -34,7 +34,7 @@ def test_is_host_allowed_accepts_trusted(host):
         "evil.com",
         "attacker.example",
         "8.8.8.8",            # public IP, not configured
-        "potato.local.evil.com",
+        "camote.local.evil.com",
         "notlocal",
     ],
 )
@@ -55,7 +55,7 @@ def test_request_with_rebound_host_is_rejected(client):
 
 
 def test_request_with_trusted_host_passes(client):
-    resp = client.get("/status", headers={"host": "potato.local"})
+    resp = client.get("/status", headers={"host": "camote.local"})
     assert resp.status_code == 200
 
 
@@ -65,7 +65,7 @@ def test_internal_post_with_cross_origin_and_no_csrf_header_is_rejected(client):
     # Simulates a drive-by cross-site POST: Origin present, no custom header.
     resp = client.post(
         "/internal/models/purge",
-        headers={"origin": "http://evil.com", "host": "potato.local"},
+        headers={"origin": "http://evil.com", "host": "camote.local"},
         json={},
     )
     assert resp.status_code == 403
@@ -77,9 +77,9 @@ def test_internal_post_with_origin_and_csrf_header_passes_guard(client):
     resp = client.post(
         "/internal/models/purge",
         headers={
-            "origin": "http://potato.local",
-            "host": "potato.local",
-            "x-potato-csrf": "1",
+            "origin": "http://camote.local",
+            "host": "camote.local",
+            "x-camote-csrf": "1",
         },
         json={},
     )

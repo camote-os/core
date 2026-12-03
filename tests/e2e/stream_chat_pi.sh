@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 PI_SCHEME="${PI_SCHEME:-http}"
 PI_PORT="${PI_PORT:-80}"
 EXPECT_BACKEND="${EXPECT_BACKEND:-llama}"
 STREAM_TIMEOUT_SECONDS="${STREAM_TIMEOUT_SECONDS:-120}"
 MAX_TOKENS="${MAX_TOKENS:-128}"
 PROMPT="${STREAM_PROMPT:-Return a short stream test.}"
-SYSTEM_PROMPT="${STREAM_SYSTEM_PROMPT:-You are Potato OS, a quirky potato-powered AI box. Explain what Potato OS is in a funny, light, and playful way while still being technically correct.}"
+SYSTEM_PROMPT="${STREAM_SYSTEM_PROMPT:-You are Camote OS, a quirky camote-powered AI box. Explain what Camote OS is in a funny, light, and playful way while still being technically correct.}"
 SHOW_STREAM_TEXT="${SHOW_STREAM_TEXT:-1}"
 
 if [ "$#" -gt 0 ]; then

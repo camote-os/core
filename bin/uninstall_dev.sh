@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_ROOT="${POTATO_TARGET_ROOT:-/opt/potato}"
-POTATO_USER="${POTATO_USER:-potato}"
-POTATO_GROUP="${POTATO_GROUP:-potato}"
+TARGET_ROOT="${CAMOTE_TARGET_ROOT:-/opt/camote}"
+CAMOTE_USER="${CAMOTE_USER:-camote}"
+CAMOTE_GROUP="${CAMOTE_GROUP:-camote}"
 REMOVE_PACKAGES="${REMOVE_PACKAGES:-0}"
 
 run_sudo() {
@@ -47,22 +47,22 @@ if command -v openclaw &>/dev/null; then
   run_sudo rm -rf "${OPENCLAW_HOME}/.openclaw"
 fi
 
-run_sudo systemctl disable --now potato.service potato-firstboot.service potato-runtime-reset.service || true
-run_sudo rm -f /etc/systemd/system/potato.service /etc/systemd/system/potato-firstboot.service /etc/systemd/system/potato-runtime-reset.service
-run_sudo rm -f /etc/sudoers.d/potato-runtime-reset /etc/sudoers.d/potato-terminal /etc/sudoers.d/potato-ota-repair
-run_sudo rm -f /usr/local/bin/potatoctl
-run_sudo rm -f /etc/nginx/sites-enabled/potato /etc/nginx/sites-available/potato
+run_sudo systemctl disable --now camote.service camote-firstboot.service camote-runtime-reset.service || true
+run_sudo rm -f /etc/systemd/system/camote.service /etc/systemd/system/camote-firstboot.service /etc/systemd/system/camote-runtime-reset.service
+run_sudo rm -f /etc/sudoers.d/camote-runtime-reset /etc/sudoers.d/camote-terminal /etc/sudoers.d/camote-ota-repair
+run_sudo rm -f /usr/local/bin/camotectl
+run_sudo rm -f /etc/nginx/sites-enabled/camote /etc/nginx/sites-available/camote
 run_sudo systemctl disable --now nginx || true
 run_sudo systemctl daemon-reload
 
-run_sudo rm -rf "${TARGET_ROOT}" /tmp/potato-os
+run_sudo rm -rf "${TARGET_ROOT}" /tmp/camote-os
 
-if id -u "${POTATO_USER}" >/dev/null 2>&1; then
-  run_sudo userdel "${POTATO_USER}" || true
+if id -u "${CAMOTE_USER}" >/dev/null 2>&1; then
+  run_sudo userdel "${CAMOTE_USER}" || true
 fi
 
-if getent group "${POTATO_GROUP}" >/dev/null 2>&1; then
-  run_sudo groupdel "${POTATO_GROUP}" || true
+if getent group "${CAMOTE_GROUP}" >/dev/null 2>&1; then
+  run_sudo groupdel "${CAMOTE_GROUP}" || true
 fi
 
 if [ "${REMOVE_PACKAGES}" = "1" ]; then

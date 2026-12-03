@@ -1,17 +1,17 @@
-# Building Potato OS Images
+# Building Camote OS Images
 
-Build a flashable Potato OS SD card image from macOS using pi-gen and Docker.
+Build a flashable Camote OS SD card image from macOS using pi-gen and Docker.
 
 ## Prerequisites
 
 - **macOS** with [Homebrew](https://brew.sh)
-- **llama runtime binaries** — either built locally (`references/old_reference_design/llama_cpp_binary/runtimes/`) or set `POTATO_LLAMA_BUNDLE_SRC` to a pre-built slot. See the runtime build section in [README.md](../README.md).
+- **llama runtime binaries** — either built locally (`references/old_reference_design/llama_cpp_binary/runtimes/`) or set `CAMOTE_LLAMA_BUNDLE_SRC` to a pre-built slot. See the runtime build section in [README.md](../README.md).
 - **~10 GB free disk** for the pi-gen Docker build
 - **uv** — `brew install uv` (Python script runner used by the build pipeline)
 
 Docker and Colima are installed automatically when you pass `--setup-docker`.
 
-## Build a Potato OS image
+## Build a Camote OS image
 
 ```bash
 ./bin/build_local_image.sh --setup-docker
@@ -20,14 +20,14 @@ Docker and Colima are installed automatically when you pass `--setup-docker`.
 This single command:
 1. Installs Docker + Colima via Homebrew (if needed)
 2. Clones pi-gen (Raspberry Pi OS builder) into `.cache/pi-gen-arm64/`
-3. Builds a Potato OS image inside Docker (pi-gen arm64 branch)
+3. Builds a Camote OS image inside Docker (pi-gen arm64 branch)
 4. Collects the image, checksums, and a Raspberry Pi Imager manifest into `output/images/`
 
 Build takes 20–40 minutes depending on network and disk speed.
 
 ### Variants
 
-The default build produces a **Potato OS** image (internally `lite`) — the llama runtime is included, and a starter model (~1.8 GB Qwen3.5-2B) downloads automatically on first boot.
+The default build produces a **Camote OS** image (internally `lite`) — the llama runtime is included, and a starter model (~1.8 GB Qwen3.5-2B) downloads automatically on first boot.
 
 For an image with the model pre-loaded (no first-boot download):
 
@@ -52,15 +52,15 @@ After a successful build, `output/images/` contains:
 
 ```
 output/images/
-├── potato-lite-<timestamp>.img.xz          # Compressed image
+├── camote-lite-<timestamp>.img.xz          # Compressed image
 ├── SHA256SUMS                               # Checksum
-├── potato-lite.rpi-imager-manifest          # Raspberry Pi Imager manifest
-├── potato-lite-build-info.json              # Build metadata
+├── camote-lite.rpi-imager-manifest          # Raspberry Pi Imager manifest
+├── camote-lite-build-info.json              # Build metadata
 └── local-test-lite-<stem>/                  # Bundle directory
-    ├── potato-lite-<timestamp>.img.xz
+    ├── camote-lite-<timestamp>.img.xz
     ├── SHA256SUMS
     ├── METADATA.json
-    ├── potato-lite.rpi-imager-manifest
+    ├── camote-lite.rpi-imager-manifest
     └── README.md                            # Flashing instructions
 ```
 
@@ -71,7 +71,7 @@ output/images/
 Using dd (replace `/dev/diskN` with your SD card):
 
 ```bash
-xz -dc output/images/potato-lite-*.img.xz | sudo dd of=/dev/rdiskN bs=4m
+xz -dc output/images/camote-lite-*.img.xz | sudo dd of=/dev/rdiskN bs=4m
 ```
 
 Or use **Raspberry Pi Imager** → "Use custom" → select the `.img.xz` file.
@@ -81,21 +81,21 @@ Or use **Raspberry Pi Imager** → "Use custom" → select the `.img.xz` file.
 1. Open Raspberry Pi Imager
 2. Click the **OS** button → scroll to bottom → **Other general-purpose OS** → **Use custom**? No — instead, load the manifest as a **Content Repository**:
    - On macOS: **Raspberry Pi Imager** → **Settings** (gear icon) → under **Content Repository**, select the `.rpi-imager-manifest` file
-   - The manifest registers Potato OS as a selectable OS entry
-3. Back on the main screen, click **Choose OS** → select **Potato OS (lite, Raspberry Pi 5)**
+   - The manifest registers Camote OS as a selectable OS entry
+3. Back on the main screen, click **Choose OS** → select **Camote OS (lite, Raspberry Pi 5)**
 4. Choose your SD card and flash
 
-The manifest file is at `output/images/potato-lite.rpi-imager-manifest`.
+The manifest file is at `output/images/camote-lite.rpi-imager-manifest`.
 
 ### After flashing
 
 Insert the SD card into your Pi 5 and boot. Then:
 
 ```bash
-ssh pi@potato.local    # password: raspberry
+ssh pi@camote.local    # password: raspberry
 ```
 
-Open `http://potato.local` in a browser. The starter model downloads automatically on first boot (~5 minutes on a decent connection).
+Open `http://camote.local` in a browser. The starter model downloads automatically on first boot (~5 minutes on a decent connection).
 
 ## Publishing a release
 
@@ -114,7 +114,7 @@ This tags the repo, uploads the image + manifest + icon + checksums, and generat
 Once published, users paste this URL into Raspberry Pi Imager (**OS** → **Content Repository** → **Use custom URL**):
 
 ```
-https://github.com/potato-os/core/releases/download/stable/potato-lite.rpi-imager-manifest
+https://github.com/camote-os/core/releases/download/stable/camote-lite.rpi-imager-manifest
 ```
 
 The script auto-detects the latest bundle in `output/images/`. To target a specific bundle:
@@ -165,14 +165,14 @@ This prunes unused Docker images and build cache older than 24 hours, plus any u
 ### Skipping the preflight check
 
 ```bash
-POTATO_SKIP_SPACE_PREFLIGHT=1 ./bin/build_local_image.sh --setup-docker
+CAMOTE_SKIP_SPACE_PREFLIGHT=1 ./bin/build_local_image.sh --setup-docker
 ```
 
 ### Adjusting thresholds
 
 The default minimum is 8 GB (hard fail) and 12 GB (warning). Override with:
 ```bash
-POTATO_DOCKER_MIN_SPACE_GB=6 POTATO_DOCKER_WARN_SPACE_GB=10 ./bin/build_local_image.sh --setup-docker
+CAMOTE_DOCKER_MIN_SPACE_GB=6 CAMOTE_DOCKER_WARN_SPACE_GB=10 ./bin/build_local_image.sh --setup-docker
 ```
 
 ## Cleaning up
@@ -195,7 +195,7 @@ Remove build artifacts and caches:
 
 **Stale container:** If the build fails with a container conflict, remove the old container:
 ```bash
-docker rm -f pigen_work potato-pigen-lite potato-pigen-full
+docker rm -f pigen_work camote-pigen-lite camote-pigen-full
 ```
 The build script normally cleans these automatically. If you see repeated conflicts, check that Docker is responding (`docker info`) before retrying.
 
@@ -220,5 +220,5 @@ The same scripts work on Linux. Docker mode is optional — pi-gen can build nat
 On Linux, Docker mode is not forced. To explicitly use Docker:
 
 ```bash
-POTATO_PI_GEN_USE_DOCKER=1 ./bin/build_local_image.sh
+CAMOTE_PI_GEN_USE_DOCKER=1 ./bin/build_local_image.sh
 ```
