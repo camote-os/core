@@ -1,10 +1,10 @@
 """Web terminal — WebSocket endpoint backed by a real PTY session.
 
-Security model: the terminal shares Potato OS's unauthenticated LAN trust model
+Security model: the terminal shares Camote OS's unauthenticated LAN trust model
 (no login — same as chat, settings, model management). It is deliberately NOT a
 general shell:
 
-* It runs the **restricted** ``bin/potato-web-shell`` (a small diagnostic-command
+* It runs the **restricted** ``bin/camote-web-shell`` (a small diagnostic-command
   allowlist), launched via a narrowly-scoped sudoers rule that only permits that
   one wrapper — not ``(pi) NOPASSWD: ALL``. A full shell is available over SSH.
 * The per-boot token + Origin check are a "page-loaded" speed bump against
@@ -51,7 +51,7 @@ def _is_origin_allowed(origin: str | None, request_host: str) -> bool:
     Browsers always send an Origin on cross-origin WebSocket upgrades, so this
     blocks CSWSH from malicious pages.  The comparison is against the *request*
     Host header, so it works for any hostname/IP the user accesses the Pi through
-    (potato.local, 192.168.x.x, a custom DNS name, etc.).
+    (camote.local, 192.168.x.x, a custom DNS name, etc.).
     """
     if not origin:
         return False  # require Origin — non-browser clients must use the token
@@ -59,7 +59,7 @@ def _is_origin_allowed(origin: str | None, request_host: str) -> bool:
         origin_host = urlparse(origin).hostname or ""
     except Exception:
         return False
-    # request_host may include a port (e.g. "potato.local:1983")
+    # request_host may include a port (e.g. "camote.local:1983")
     host_only = request_host.split(":")[0] if request_host else ""
     return origin_host == host_only
 
@@ -210,11 +210,11 @@ async def terminal_websocket(websocket: WebSocket) -> None:
     # Spawn the RESTRICTED web shell as the configured user (default: pi). This
     # is intentionally NOT a general login shell — the web terminal is
     # unauthenticated on the LAN, so it runs a narrow allowlist of diagnostic
-    # commands (bin/potato-web-shell) via a scoped sudoers rule that only permits
+    # commands (bin/camote-web-shell) via a scoped sudoers rule that only permits
     # launching that one wrapper. Falls back to the service user's own shell when
     # sudo isn't configured (dev machines, tests).
-    terminal_user = os.environ.get("POTATO_TERMINAL_USER", "pi")
-    web_shell = os.environ.get("POTATO_WEB_SHELL", "/opt/potato/bin/potato-web-shell")
+    terminal_user = os.environ.get("CAMOTE_TERMINAL_USER", "pi")
+    web_shell = os.environ.get("CAMOTE_WEB_SHELL", "/opt/camote/bin/camote-web-shell")
     pid, master_fd = pty.fork()
 
     if pid == 0:

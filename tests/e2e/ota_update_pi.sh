@@ -12,8 +12,8 @@ set -euo pipefail
 
 PI_USER="${PI_USER:-pi}"
 PI_PASSWORD="${PI_PASSWORD:-raspberry}"
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PI_SSH_OPTIONS="${PI_SSH_OPTIONS:--o StrictHostKeyChecking=accept-new}"
 HTTP_SERVER_PORT="${OTA_HTTP_PORT:-9876}"
@@ -165,14 +165,14 @@ _print_manual_recovery() {
   echo "" >&2
   echo "  # 1. Rsync app/ and bin/ from snapshot" >&2
   echo "  export SSHPASS=\${PI_PASSWORD:-raspberry}" >&2
-  echo "  sshpass -e rsync -az --delete -e 'ssh ${PI_SSH_OPTIONS}' ${PI_SNAPSHOT_DIR}/app/ ${PI_USER}@${PI_HOST}:/opt/potato/app/" >&2
-  echo "  sshpass -e rsync -az --delete -e 'ssh ${PI_SSH_OPTIONS}' ${PI_SNAPSHOT_DIR}/bin/ ${PI_USER}@${PI_HOST}:/opt/potato/bin/" >&2
+  echo "  sshpass -e rsync -az --delete -e 'ssh ${PI_SSH_OPTIONS}' ${PI_SNAPSHOT_DIR}/app/ ${PI_USER}@${PI_HOST}:/opt/camote/app/" >&2
+  echo "  sshpass -e rsync -az --delete -e 'ssh ${PI_SSH_OPTIONS}' ${PI_SNAPSHOT_DIR}/bin/ ${PI_USER}@${PI_HOST}:/opt/camote/bin/" >&2
   echo "" >&2
   echo "  # 2. Reset update.json (remove stale OTA state)" >&2
-  echo "  sshpass -e ssh ${PI_SSH_OPTIONS} ${PI_USER}@${PI_HOST} \"echo '\\\${SSHPASS}' | sudo -S sh -c 'echo \\\"{}\\\" > /opt/potato/state/update.json && chown potato:potato /opt/potato/state/update.json'\"" >&2
+  echo "  sshpass -e ssh ${PI_SSH_OPTIONS} ${PI_USER}@${PI_HOST} \"echo '\\\${SSHPASS}' | sudo -S sh -c 'echo \\\"{}\\\" > /opt/camote/state/update.json && chown camote:camote /opt/camote/state/update.json'\"" >&2
   echo "" >&2
   echo "  # 3. Restart the service" >&2
-  echo "  sshpass -e ssh ${PI_SSH_OPTIONS} ${PI_USER}@${PI_HOST} \"echo '\\\${SSHPASS}' | sudo -S systemctl restart potato\"" >&2
+  echo "  sshpass -e ssh ${PI_SSH_OPTIONS} ${PI_USER}@${PI_HOST} \"echo '\\\${SSHPASS}' | sudo -S systemctl restart camote\"" >&2
   echo "" >&2
   echo "  # 4. Verify" >&2
   echo "  curl -s http://${PI_HOST}/status | python3 -c \"import json,sys; print(json.load(sys.stdin)['version'])\"" >&2
@@ -193,24 +193,24 @@ _restore_pi() {
   _wait_for_ssh || return 1
 
   # Fix ownership so rsync can overwrite
-  _sudo_pi "chown -R ${PI_USER}:${PI_USER} /opt/potato/app /opt/potato/bin 2>/dev/null" || true
-  _sudo_pi "find /opt/potato/app /opt/potato/bin -name '__pycache__' -exec rm -rf {} + 2>/dev/null" || true
+  _sudo_pi "chown -R ${PI_USER}:${PI_USER} /opt/camote/app /opt/camote/bin 2>/dev/null" || true
+  _sudo_pi "find /opt/camote/app /opt/camote/bin -name '__pycache__' -exec rm -rf {} + 2>/dev/null" || true
 
   # Restore both app/ AND bin/ from the Pi snapshot (not local checkout)
-  rsync_to_pi "${PI_SNAPSHOT_DIR}/app/" "${PI_USER}@${PI_HOST}:/opt/potato/app/"
-  rsync_to_pi "${PI_SNAPSHOT_DIR}/bin/" "${PI_USER}@${PI_HOST}:/opt/potato/bin/"
+  rsync_to_pi "${PI_SNAPSHOT_DIR}/app/" "${PI_USER}@${PI_HOST}:/opt/camote/app/"
+  rsync_to_pi "${PI_SNAPSHOT_DIR}/bin/" "${PI_USER}@${PI_HOST}:/opt/camote/bin/"
 
   # Reset update.json to clean idle state (remove test seed and any stale execution state)
   ssh_pi "cat > /tmp/ota_clean_state.json <<'CLEANEOF'
 {\"available\":false,\"current_version\":\"${ORIGINAL_VERSION}\",\"latest_version\":null,\"release_notes\":null,\"release_url\":null,\"tarball_url\":null,\"checked_at_unix\":null,\"error\":null}
 CLEANEOF
 "
-  _sudo_pi "cp /tmp/ota_clean_state.json /opt/potato/state/update.json"
-  _sudo_pi "chown potato:potato /opt/potato/state/update.json"
+  _sudo_pi "cp /tmp/ota_clean_state.json /opt/camote/state/update.json"
+  _sudo_pi "chown camote:camote /opt/camote/state/update.json"
   ssh_pi "rm -f /tmp/ota_clean_state.json"
 
   # Restart service
-  _sudo_pi "systemctl restart potato"
+  _sudo_pi "systemctl restart camote"
 
   # Wait for service with the original version
   log_stage "  Waiting for service to come back with version ${ORIGINAL_VERSION}..."
@@ -270,10 +270,10 @@ PI_SNAPSHOT_DIR="$(mktemp -d)"
 log_stage "Snapshotting Pi app/ and bin/ to ${PI_SNAPSHOT_DIR}..."
 SSHPASS="${PI_PASSWORD}" sshpass -e rsync -az \
   -e "ssh ${PI_SSH_OPTIONS}" \
-  "${PI_USER}@${PI_HOST}:/opt/potato/app/" "${PI_SNAPSHOT_DIR}/app/"
+  "${PI_USER}@${PI_HOST}:/opt/camote/app/" "${PI_SNAPSHOT_DIR}/app/"
 SSHPASS="${PI_PASSWORD}" sshpass -e rsync -az \
   -e "ssh ${PI_SSH_OPTIONS}" \
-  "${PI_USER}@${PI_HOST}:/opt/potato/bin/" "${PI_SNAPSHOT_DIR}/bin/"
+  "${PI_USER}@${PI_HOST}:/opt/camote/bin/" "${PI_SNAPSHOT_DIR}/bin/"
 log_stage "  Snapshot complete ($(du -sh "${PI_SNAPSHOT_DIR}" | cut -f1) total)"
 # Brief pause to let Pi SSH connections drain (avoids MaxStartups throttling)
 sleep 2
@@ -285,7 +285,7 @@ stage_started_at="$(now_epoch)"
 log_stage "Phase 2: Creating test tarball (version ${TEST_VERSION})..."
 
 STAGING_DIR="$(mktemp -d)"
-ARCHIVE_NAME="potato-os-${TEST_VERSION}"
+ARCHIVE_NAME="camote-os-${TEST_VERSION}"
 PREFIX="${STAGING_DIR}/${ARCHIVE_NAME}"
 mkdir -p "${PREFIX}"
 
@@ -297,7 +297,7 @@ fi
 
 # Bump version in the tarball
 cat > "${PREFIX}/app/__version__.py" <<PYEOF
-"""Canonical version for Potato OS — the single source of truth."""
+"""Canonical version for Camote OS — the single source of truth."""
 
 __version__ = "${TEST_VERSION}"
 PYEOF
@@ -341,9 +341,9 @@ report_stage_time "Phase 3 (start server)" "${stage_started_at}"
 # Ensure SSH is responsive before proceeding (handles throttling from snapshot rsyncs)
 _wait_for_ssh
 
-# Ensure the potato user owns its directories (may be root-owned after dev rsync)
-log_stage "Fixing /opt/potato ownership for potato user..."
-_sudo_pi "chown -R potato:potato /opt/potato/app /opt/potato/bin /opt/potato/state 2>/dev/null" || true
+# Ensure the camote user owns its directories (may be root-owned after dev rsync)
+log_stage "Fixing /opt/camote ownership for camote user..."
+_sudo_pi "chown -R camote:camote /opt/camote/app /opt/camote/bin /opt/camote/state 2>/dev/null" || true
 
 stage_started_at="$(now_epoch)"
 log_stage "Phase 4: Seeding update.json on Pi..."
@@ -366,8 +366,8 @@ ssh_pi "cat > /tmp/ota_test_update.json <<'SEEDEOF'
 ${UPDATE_JSON}
 SEEDEOF
 "
-_sudo_pi "cp /tmp/ota_test_update.json /opt/potato/state/update.json"
-_sudo_pi "chown potato:potato /opt/potato/state/update.json"
+_sudo_pi "cp /tmp/ota_test_update.json /opt/camote/state/update.json"
+_sudo_pi "chown camote:camote /opt/camote/state/update.json"
 ssh_pi "rm -f /tmp/ota_test_update.json"
 PI_STATE_DIRTY=1
 log_stage "  Seeded tarball_url=${TARBALL_URL}"

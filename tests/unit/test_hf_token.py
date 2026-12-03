@@ -13,7 +13,7 @@ from core.runtime_state import RuntimeConfig
 
 
 def _runtime(tmp_path: Path) -> RuntimeConfig:
-    base = tmp_path / "potato"
+    base = tmp_path / "camote"
     model_dir = base / "models"
     state_dir = base / "state"
     model_dir.mkdir(parents=True)

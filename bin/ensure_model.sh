@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-POTATO_BASE_DIR="${POTATO_BASE_DIR:-/opt/potato}"
-MODEL_PATH="${POTATO_MODEL_PATH:-${POTATO_BASE_DIR}/models/Qwen3.5-2B-Q4_K_M.gguf}"
-STATE_PATH="${POTATO_DOWNLOAD_STATE_PATH:-${POTATO_BASE_DIR}/state/download.json}"
-MODEL_URL="${POTATO_MODEL_URL:-https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf}"
+CAMOTE_BASE_DIR="${CAMOTE_BASE_DIR:-/opt/camote}"
+MODEL_PATH="${CAMOTE_MODEL_PATH:-${CAMOTE_BASE_DIR}/models/Qwen3.5-2B-Q4_K_M.gguf}"
+STATE_PATH="${CAMOTE_DOWNLOAD_STATE_PATH:-${CAMOTE_BASE_DIR}/state/download.json}"
+MODEL_URL="${CAMOTE_MODEL_URL:-https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf}"
 
 mkdir -p "$(dirname "${MODEL_PATH}")" "$(dirname "${STATE_PATH}")"
 TMP_PATH="${MODEL_PATH}.part"
@@ -15,10 +15,10 @@ CURL_ERR_PATH="${STATE_PATH}.curl.err"
 # the long download.
 HF_CONFIG=""
 HF_AUTH=()
-if [ -n "${POTATO_HF_TOKEN:-}" ]; then
-  HF_CONFIG="$(mktemp "${TMPDIR:-/tmp}/potato-hf.XXXXXX")"
+if [ -n "${CAMOTE_HF_TOKEN:-}" ]; then
+  HF_CONFIG="$(mktemp "${TMPDIR:-/tmp}/camote-hf.XXXXXX")"
   chmod 600 "${HF_CONFIG}"
-  printf 'header = "Authorization: Bearer %s"\n' "${POTATO_HF_TOKEN}" > "${HF_CONFIG}"
+  printf 'header = "Authorization: Bearer %s"\n' "${CAMOTE_HF_TOKEN}" > "${HF_CONFIG}"
   HF_AUTH=(--config "${HF_CONFIG}")
 fi
 trap '[ -n "${HF_CONFIG}" ] && rm -f "${HF_CONFIG}"' EXIT

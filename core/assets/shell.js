@@ -438,7 +438,7 @@ import { registerPlatformShell } from "./platform-controls.js";
     const shellApi = { pollStatus, setSidebarOpen, isMobileSidebarViewport, registerEscapeHandler, bindModelSwitcher };
 
     async function _discoverApps() {
-      let uiApps = [{ id: "chat", name: "Potato Chat", icon: "/app/chat/assets/icon.svg" }];
+      let uiApps = [{ id: "chat", name: "Camote Chat", icon: "/app/chat/assets/icon.svg" }];
       try {
         const resp = await fetch("/internal/apps");
         if (resp.ok) {
@@ -502,7 +502,7 @@ import { registerPlatformShell } from "./platform-controls.js";
       if (titleEl) titleEl.textContent = entry.title;
 
       _activeAppId = appId;
-      try { localStorage.setItem("potato_active_app", appId); } catch { /* quota */ }
+      try { localStorage.setItem("camote_active_app", appId); } catch { /* quota */ }
 
       // Show existing wrapper if app was already initialized
       if (_appWrappers[appId]) {
@@ -532,7 +532,7 @@ import { registerPlatformShell } from "./platform-controls.js";
     if (appContainer) {
       _discoverApps().then(async () => {
         // Read saved app before any switchApp call (which overwrites localStorage).
-        const saved = localStorage.getItem("potato_active_app");
+        const saved = localStorage.getItem("camote_active_app");
         // Always init chat first — it binds shell controls (settings, model switcher).
         const firstApp = Object.keys(_appRegistry)[0] || "chat";
         await switchApp(firstApp);

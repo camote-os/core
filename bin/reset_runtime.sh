@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-POTATO_SERVICE="${POTATO_SERVICE:-potato.service}"
-RESET_DELAY_SECONDS="${POTATO_RESET_DELAY_SECONDS:-1}"
-RECLAIM_SWAP="${POTATO_RESET_RECLAIM_SWAP:-1}"
-DROP_CACHES="${POTATO_RESET_DROP_CACHES:-1}"
+CAMOTE_SERVICE="${CAMOTE_SERVICE:-camote.service}"
+RESET_DELAY_SECONDS="${CAMOTE_RESET_DELAY_SECONDS:-1}"
+RECLAIM_SWAP="${CAMOTE_RESET_RECLAIM_SWAP:-1}"
+DROP_CACHES="${CAMOTE_RESET_DROP_CACHES:-1}"
 
 if [ "${EUID}" -ne 0 ]; then
   echo "ERROR: bin/reset_runtime.sh must run as root" >&2
   exit 1
 fi
 
-echo "[potato-reset] stopping ${POTATO_SERVICE}"
-systemctl stop "${POTATO_SERVICE}" || true
+echo "[camote-reset] stopping ${CAMOTE_SERVICE}"
+systemctl stop "${CAMOTE_SERVICE}" || true
 
 if [ "${RESET_DELAY_SECONDS}" -gt 0 ] 2>/dev/null; then
   sleep "${RESET_DELAY_SECONDS}"
@@ -36,6 +36,6 @@ fi
 
 systemctl restart systemd-zram-setup@zram0.service || true
 
-echo "[potato-reset] starting ${POTATO_SERVICE}"
-systemctl start "${POTATO_SERVICE}"
-echo "[potato-reset] done"
+echo "[camote-reset] starting ${CAMOTE_SERVICE}"
+systemctl start "${CAMOTE_SERVICE}"
+echo "[camote-reset] done"

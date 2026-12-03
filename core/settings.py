@@ -1,4 +1,4 @@
-"""Settings document helpers for the Potato OS YAML settings flow."""
+"""Settings document helpers for the Camote OS YAML settings flow."""
 
 from __future__ import annotations
 

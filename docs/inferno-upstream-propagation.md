@@ -3,16 +3,16 @@
 **Status:** pending. `manuti/core` currently pins the inference package to a
 fork (`manuti/inferno`) because the i18n error-code change landed there first.
 The clean end state is to land the same change in the upstream
-`potato-os/inferno` and re-point the pin back to upstream.
+`camote-os/inferno` and re-point the pin back to upstream.
 
 This runbook is self-contained: it fully specifies the change so it can be
-reproduced directly in `potato-os/inferno` without diffing the fork.
+reproduced directly in `camote-os/inferno` without diffing the fork.
 
 ---
 
 ## Background
 
-The Potato OS UI is multilingual and localizes **stable backend error codes**
+The Camote OS UI is multilingual and localizes **stable backend error codes**
 via an `errcode.*` namespace + `tReason(code)`. The only backend that still
 returned English-only prose to the chat UI was the **LiteRT adapter** in the
 `inferno` package (`inferno/litert_adapter.py`, `/v1/chat/completions`).
@@ -22,9 +22,9 @@ The fix — adding a machine-readable `code` to each error response — was made
 `manuti/core` already:
 - consumes `body.error.code` in `apps/chat/assets/chat-engine.js::formatChatFailureMessage`;
 - ships the matching `errcode.*` keys in all four locales;
-- pins `potato-inferno` to that fork commit (`requirements.txt`).
+- pins `camote-inferno` to that fork commit (`requirements.txt`).
 
-## The change to propagate (upstream `potato-os/inferno`)
+## The change to propagate (upstream `camote-os/inferno`)
 
 In `inferno/litert_adapter.py`, add a stable `"code"` field to each error
 response object, **keeping `message` and `type` unchanged** (so generic OpenAI
@@ -54,7 +54,7 @@ it.
 
 ### Two ways to land it upstream
 - **Cherry-pick:** apply `manuti/inferno@840d51b`'s `litert_adapter.py` change
-  onto a branch of `potato-os/inferno` and open a PR. (If the fork commit mixes
+  onto a branch of `camote-os/inferno` and open a PR. (If the fork commit mixes
   in unrelated changes, cherry-pick only the litert_adapter error-code edits.)
 - **Re-implement:** make the five one-line additions above directly.
 
@@ -65,15 +65,15 @@ supported, inference failed).
 
 ## After it lands upstream: re-point the core pin
 
-1. Get the new upstream commit SHA (merge commit on `potato-os/inferno`).
+1. Get the new upstream commit SHA (merge commit on `camote-os/inferno`).
 2. In `manuti/core`, edit `requirements.txt`:
    ```
-   potato-inferno @ git+https://github.com/potato-os/inferno.git@<UPSTREAM_SHA>
+   camote-inferno @ git+https://github.com/camote-os/inferno.git@<UPSTREAM_SHA>
    ```
 3. Verify (in a core checkout):
    ```bash
    pip install --force-reinstall --no-deps \
-     "potato-inferno @ git+https://github.com/potato-os/inferno.git@<UPSTREAM_SHA>"
+     "camote-inferno @ git+https://github.com/camote-os/inferno.git@<UPSTREAM_SHA>"
    python -c "import core.main"                 # imports cleanly
    python -m pytest tests/api tests/unit -q     # only the known pre-existing fails
    ```
@@ -86,9 +86,9 @@ A `requirements.txt` change is **not** picked up by an `rsync`-only update. On a
 already-installed device, reinstall the package and restart:
 
 ```bash
-sudo -u potato /opt/potato/venv/bin/pip install --force-reinstall --no-deps \
-  "potato-inferno @ git+https://github.com/potato-os/inferno.git@<UPSTREAM_SHA>"
-sudo systemctl restart potato
+sudo -u camote /opt/camote/venv/bin/pip install --force-reinstall --no-deps \
+  "camote-inferno @ git+https://github.com/camote-os/inferno.git@<UPSTREAM_SHA>"
+sudo systemctl restart camote
 ```
 
 A fresh flash / re-run of the installer picks it up automatically (`pip install
@@ -96,9 +96,9 @@ A fresh flash / re-run of the installer picks it up automatically (`pip install
 
 ## Acceptance criteria
 
-- `potato-os/inferno` `/v1/chat/completions` error responses include the five
+- `camote-os/inferno` `/v1/chat/completions` error responses include the five
   `code`s above (message/type preserved, status codes unchanged).
-- `manuti/core` `requirements.txt` points back at `potato-os/inferno@<sha>`.
+- `manuti/core` `requirements.txt` points back at `camote-os/inferno@<sha>`.
 - `import core.main` works and api+unit tests pass with the upstream package.
 - LiteRT errors render localized in the UI (they already do via the fork; this
   just moves the source to upstream).

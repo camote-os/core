@@ -75,7 +75,7 @@ def test_switch_llama_runtime_by_family_installs_slot_and_reports_status(runtime
 
     status_body = status.json()
     assert "llama_runtime" in status_body
-    marker_path = runtime.base_dir / "llama" / ".potato-llama-runtime-bundle.json"
+    marker_path = runtime.base_dir / "llama" / ".camote-llama-runtime-bundle.json"
     assert marker_path.exists()
     marker = json.loads(marker_path.read_text(encoding="utf-8"))
     assert marker["family"] == "ik_llama"
@@ -150,7 +150,7 @@ def test_set_llama_ctx_size_persists_and_restarts(runtime, monkeypatch):
         return True, "terminated_running_process"
 
     monkeypatch.setattr("core.main.restart_managed_llama_process", _fake_restart)
-    monkeypatch.delenv("POTATO_CTX_SIZE", raising=False)
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
 
     with TestClient(app) as client:
         response = client.post(

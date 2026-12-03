@@ -15,7 +15,7 @@ export COPYFILE_DISABLE=1  # Prevent macOS tar from embedding ._ resource forks
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib/build_helpers.sh
 source "${REPO_ROOT}/bin/lib/build_helpers.sh"
-GITHUB_REPO="${POTATO_GITHUB_REPO:-potato-os/core}"
+GITHUB_REPO="${CAMOTE_GITHUB_REPO:-camote-os/core}"
 
 VERSION=""
 DRY_RUN=0
@@ -80,7 +80,7 @@ fi
 STAGING="$(mktemp -d)"
 trap 'rm -rf "${STAGING}"' EXIT
 
-ARCHIVE_NAME="potato-os-${VERSION_NUM}"
+ARCHIVE_NAME="camote-os-${VERSION_NUM}"
 TARBALL_NAME="${ARCHIVE_NAME}.tar.gz"
 CHECKSUM_NAME="${TARBALL_NAME}.sha256"
 PREFIX="${STAGING}/${ARCHIVE_NAME}"
@@ -119,13 +119,13 @@ TARBALL_SIZE="$(wc -c < "${TARBALL_PATH}" | tr -d ' ')"
 
 # ── Generate checksum ──────────────────────────────────────────────────
 CHECKSUM_PATH="${STAGING}/${CHECKSUM_NAME}"
-(cd "${STAGING}" && potato_sha256 "${TARBALL_NAME}" > "${CHECKSUM_PATH}")
+(cd "${STAGING}" && camote_sha256 "${TARBALL_NAME}" > "${CHECKSUM_PATH}")
 
 CHECKSUM_HASH="$(cut -d' ' -f1 < "${CHECKSUM_PATH}")"
 
 printf '\n'
 printf '┌─────────────────────────────────────────────────┐\n'
-printf '│ Potato OS OTA Release                           │\n'
+printf '│ Camote OS OTA Release                           │\n'
 printf '├─────────────────────────────────────────────────┤\n'
 printf '│ Version:    %-36s│\n' "${VERSION}"
 printf '│ App:        %-36s│\n' "${APP_VERSION}"
@@ -181,7 +181,7 @@ else
   else
     printf 'No changelog at %s — using default template.\n' "${CHANGELOG_FILE}"
     RELEASE_NOTES="$(cat <<NOTES
-## Potato OS ${VERSION} — OTA Update
+## Camote OS ${VERSION} — OTA Update
 
 | Field | Value |
 |-------|-------|
@@ -191,7 +191,7 @@ else
 
 ### OTA update
 
-Devices running Potato OS can check for and apply this update via the built-in updater.
+Devices running Camote OS can check for and apply this update via the built-in updater.
 
 ### Verify
 
@@ -206,7 +206,7 @@ NOTES
     "${TARBALL_PATH}" \
     "${CHECKSUM_PATH}" \
     --repo "${GITHUB_REPO}" \
-    --title "Potato OS ${VERSION}" \
+    --title "Camote OS ${VERSION}" \
     --notes "${RELEASE_NOTES}"
 fi
 

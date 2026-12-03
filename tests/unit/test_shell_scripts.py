@@ -11,23 +11,23 @@ from tests.unit.conftest import REPO_ROOT, write_stub
 
 
 def test_install_dev_reads_family_from_bundle_runtime_json_when_bundle_src_set():
-    """When POTATO_LLAMA_BUNDLE_SRC is set, install_dev.sh must derive the family from the bundle's runtime.json."""
+    """When CAMOTE_LLAMA_BUNDLE_SRC is set, install_dev.sh must derive the family from the bundle's runtime.json."""
     script = (REPO_ROOT / "bin" / "install_dev.sh").read_text(encoding="utf-8")
 
     import re
     auto_detect_block = re.search(
-        r'if\s.*POTATO_LLAMA_RUNTIME_FAMILY.*?fi',
+        r'if\s.*CAMOTE_LLAMA_RUNTIME_FAMILY.*?fi',
         script,
         re.DOTALL,
     )
     assert auto_detect_block, "auto-detect block not found in install_dev.sh"
     block_text = auto_detect_block.group(0)
-    assert "POTATO_LLAMA_BUNDLE_SRC" in block_text, (
-        "install_dev.sh auto-detect block must check POTATO_LLAMA_BUNDLE_SRC"
+    assert "CAMOTE_LLAMA_BUNDLE_SRC" in block_text, (
+        "install_dev.sh auto-detect block must check CAMOTE_LLAMA_BUNDLE_SRC"
     )
     # Must read family from the bundle, not hardcode it
     assert "runtime.json" in block_text, (
-        "When POTATO_LLAMA_BUNDLE_SRC is set, install_dev.sh must read the family "
+        "When CAMOTE_LLAMA_BUNDLE_SRC is set, install_dev.sh must read the family "
         "from the bundle's runtime.json, not hardcode a default"
     )
     # Must not depend on jq — it's installed later in the script via apt-get
@@ -59,10 +59,10 @@ def test_shell_scripts_do_not_use_local_outside_functions():
 
 
 def test_image_stage_nginx_symlink_points_to_runtime_path():
-    stage_script = (REPO_ROOT / "image" / "stage-potato" / "00-potato" / "00-run.sh").read_text(encoding="utf-8")
+    stage_script = (REPO_ROOT / "image" / "stage-camote" / "00-camote" / "00-run.sh").read_text(encoding="utf-8")
 
-    assert 'ln -sf /etc/nginx/sites-available/potato "${ROOTFS_DIR}/etc/nginx/sites-enabled/potato"' in stage_script
-    assert 'ln -sf "${ROOTFS_DIR}/etc/nginx/sites-available/potato" "${ROOTFS_DIR}/etc/nginx/sites-enabled/potato"' not in stage_script
+    assert 'ln -sf /etc/nginx/sites-available/camote "${ROOTFS_DIR}/etc/nginx/sites-enabled/camote"' in stage_script
+    assert 'ln -sf "${ROOTFS_DIR}/etc/nginx/sites-available/camote" "${ROOTFS_DIR}/etc/nginx/sites-enabled/camote"' not in stage_script
 
 
 def test_ensure_model_script_reports_insufficient_storage_errors():
@@ -151,7 +151,7 @@ echo "rm $*" >> "$CALLS_FILE"
         fakebin / "id",
         """#!/usr/bin/env bash
 set -euo pipefail
-if [ "${1:-}" = "-u" ] && [ "${2:-}" = "potato" ]; then
+if [ "${1:-}" = "-u" ] && [ "${2:-}" = "camote" ]; then
   echo 1001
   exit 0
 fi
@@ -162,8 +162,8 @@ exit 1
         fakebin / "getent",
         """#!/usr/bin/env bash
 set -euo pipefail
-if [ "${1:-}" = "group" ] && [ "${2:-}" = "potato" ]; then
-  echo "potato:x:999:"
+if [ "${1:-}" = "group" ] && [ "${2:-}" = "camote" ]; then
+  echo "camote:x:999:"
   exit 0
 fi
 exit 2
@@ -195,17 +195,17 @@ echo "apt-get $*" >> "$CALLS_FILE"
     env["PATH"] = f"{fakebin}:{env.get('PATH', '')}"
     env["CALLS_FILE"] = str(calls)
     env["PI_PASSWORD"] = "raspberry"
-    env["POTATO_TARGET_ROOT"] = "/opt/potato-test"
+    env["CAMOTE_TARGET_ROOT"] = "/opt/camote-test"
 
     subprocess.run([str(REPO_ROOT / "bin" / "uninstall_dev.sh")], check=True, cwd=REPO_ROOT, env=env)
 
     log = calls.read_text(encoding="utf-8")
-    assert "systemctl disable --now potato.service potato-firstboot.service potato-runtime-reset.service" in log
+    assert "systemctl disable --now camote.service camote-firstboot.service camote-runtime-reset.service" in log
     assert "systemctl daemon-reload" in log
-    assert "rm -f /etc/sudoers.d/potato-runtime-reset" in log
-    assert "rm -rf /opt/potato-test /tmp/potato-os" in log
-    assert "userdel potato" in log
-    assert "groupdel potato" in log
+    assert "rm -f /etc/sudoers.d/camote-runtime-reset" in log
+    assert "rm -rf /opt/camote-test /tmp/camote-os" in log
+    assert "userdel camote" in log
+    assert "groupdel camote" in log
     assert "apt-get" not in log
 
 
@@ -293,7 +293,7 @@ printf '%s\\n' "$@" > "$ARGS_OUT"
     )
 
     env = os.environ.copy()
-    env["POTATO_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
+    env["CAMOTE_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
     env["ARGS_OUT"] = str(args_out)
 
     subprocess.run(
@@ -328,8 +328,8 @@ echo "GGML_BACKEND_DIR=${GGML_BACKEND_DIR:-}" >> "$ENV_OUT"
     )
 
     env = os.environ.copy()
-    env["POTATO_LLAMA_RUNTIME_DIR"] = str(tmp_path / "llama")
-    env["POTATO_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
+    env["CAMOTE_LLAMA_RUNTIME_DIR"] = str(tmp_path / "llama")
+    env["CAMOTE_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
     env["ENV_OUT"] = str(env_out)
 
     subprocess.run(
@@ -348,7 +348,7 @@ echo "GGML_BACKEND_DIR=${GGML_BACKEND_DIR:-}" >> "$ENV_OUT"
 def test_start_llama_wrapper_fails_without_args(tmp_path: Path):
     """The wrapper must exit non-zero when called with no arguments."""
     env = os.environ.copy()
-    env["POTATO_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
+    env["CAMOTE_SLOT_SAVE_PATH"] = str(tmp_path / "llama-slots")
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "start_llama.sh")],
         cwd=REPO_ROOT, env=env, capture_output=True,
@@ -371,9 +371,9 @@ def test_start_llama_wrapper_fails_without_args(tmp_path: Path):
 # ---------------------------------------------------------------------------
 
 def test_install_dev_uses_selective_app_deployment():
-    """install_dev.sh must deploy apps selectively via POTATO_IMAGE_APPS."""
+    """install_dev.sh must deploy apps selectively via CAMOTE_IMAGE_APPS."""
     script = (REPO_ROOT / "bin" / "install_dev.sh").read_text(encoding="utf-8")
-    assert "POTATO_IMAGE_APPS" in script
+    assert "CAMOTE_IMAGE_APPS" in script
     assert "_selected_apps" in script
 
 
@@ -385,9 +385,9 @@ def test_install_dev_runs_app_install_hooks():
 
 
 def test_install_dev_supports_external_apps_repo():
-    """install_dev.sh must support POTATO_APPS_REPO for non-core apps."""
+    """install_dev.sh must support CAMOTE_APPS_REPO for non-core apps."""
     script = (REPO_ROOT / "bin" / "install_dev.sh").read_text(encoding="utf-8")
-    assert "POTATO_APPS_REPO" in script
+    assert "CAMOTE_APPS_REPO" in script
     assert "APPS_REPO" in script
 
 
@@ -400,9 +400,9 @@ def test_install_dev_external_repo_takes_precedence():
 
 
 def test_prepare_imager_supports_external_apps_repo():
-    """prepare_imager_bundle.sh must support POTATO_APPS_REPO for non-core apps."""
+    """prepare_imager_bundle.sh must support CAMOTE_APPS_REPO for non-core apps."""
     script = (REPO_ROOT / "bin" / "prepare_imager_bundle.sh").read_text(encoding="utf-8")
-    assert "POTATO_APPS_REPO" in script
+    assert "CAMOTE_APPS_REPO" in script
     assert "APPS_REPO" in script
 
 

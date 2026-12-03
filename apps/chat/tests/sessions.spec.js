@@ -30,10 +30,10 @@ test("first message auto-creates a session in the sidebar list", async ({ page }
   await page.route("**/v1/chat/completions", (route) => fulfillStreamingChat(route, { content: "Sure thing" }));
   await waitUntilReady(page);
 
-  await sendAndWaitForReply(page, "What is a potato?");
+  await sendAndWaitForReply(page, "What is a camote?");
   const sessionItems = page.locator(".chat-session-item");
   await expect(sessionItems).toHaveCount(1);
-  await expect(sessionItems.first()).toContainText("What is a potato?");
+  await expect(sessionItems.first()).toContainText("What is a camote?");
 });
 
 test("switching sessions restores previous messages", async ({ page }) => {

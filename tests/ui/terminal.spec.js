@@ -49,7 +49,7 @@ test("terminal accepts input and shows output", async ({ page }) => {
   // Wait for the output to appear in the xterm buffer
   const found = await page.waitForFunction(() => {
     // Access the xterm.js buffer via the global reference we expose
-    const buf = window.__potatoTerminal?.buffer?.active;
+    const buf = window.__camoteTerminal?.buffer?.active;
     if (!buf) return false;
     for (let i = 0; i < buf.length; i++) {
       const line = buf.getLine(i)?.translateToString(true) || "";
@@ -96,7 +96,7 @@ test("terminal reconnects when reconnect button is clicked", async ({ page }) =>
 
   // Force-close the WebSocket from the client side
   await page.evaluate(() => {
-    window.__potatoTerminalWs?.close();
+    window.__camoteTerminalWs?.close();
   });
 
   // Reconnect button should appear

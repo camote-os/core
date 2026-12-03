@@ -3,8 +3,8 @@ set -euo pipefail
 
 PI_USER="${PI_USER:-pi}"
 PI_PASSWORD="${PI_PASSWORD:-raspberry}"
-PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-potato.local}"
-PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-potato.local}"
+PI_HOST_PRIMARY="${PI_HOST_PRIMARY:-camote.local}"
+PI_HOST_FALLBACK="${PI_HOST_FALLBACK:-camote.local}"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 EXPECT_BACKEND="${EXPECT_BACKEND:-llama}"
 LLAMA_BUNDLE_ROOT="${LLAMA_BUNDLE_ROOT:-${PROJECT_ROOT}/references/old_reference_design/llama_cpp_binary}"
@@ -65,7 +65,7 @@ resolve_bundle_src() {
     echo "${LLAMA_BUNDLE_SRC}"
     return
   fi
-  local family="${POTATO_LLAMA_RUNTIME_FAMILY:-ik_llama}"
+  local family="${CAMOTE_LLAMA_RUNTIME_FAMILY:-ik_llama}"
   local slot_dir="${LLAMA_BUNDLE_ROOT}/runtimes/${family}"
   if [ -d "${slot_dir}" ] && [ -x "${slot_dir}/bin/llama-server" ]; then
     echo "${slot_dir}"
@@ -117,21 +117,21 @@ SSHPASS="${PI_PASSWORD}" sshpass -e rsync "${rsync_flags[@]}" "${rsync_progress_
   --include='/systemd/' --include='/systemd/**' \
   --include='/requirements.txt' \
   --exclude='*' \
-  "${PROJECT_ROOT}/" "${PI_USER}@${PI_HOST}:/tmp/potato-os/"
+  "${PROJECT_ROOT}/" "${PI_USER}@${PI_HOST}:/tmp/camote-os/"
 report_stage_time "Repository sync" "${stage_started_at}"
 
 stage_started_at="$(now_epoch)"
 log_stage "Syncing llama server bundle to Pi..."
 SSHPASS="${PI_PASSWORD}" sshpass -e rsync "${rsync_flags[@]}" "${rsync_progress_flags[@]}" \
   -e "ssh ${PI_SSH_OPTIONS}" \
-  "${bundle_src}/" "${PI_USER}@${PI_HOST}:/tmp/potato-os/.llama_bundle/"
+  "${bundle_src}/" "${PI_USER}@${PI_HOST}:/tmp/camote-os/.llama_bundle/"
 report_stage_time "Llama bundle sync" "${stage_started_at}"
 
 read -r -a SSH_OPTION_ARGS <<< "${PI_SSH_OPTIONS}"
 stage_started_at="$(now_epoch)"
 log_stage "Running Pi install/update script..."
 SSHPASS="${PI_PASSWORD}" sshpass -e ssh "${SSH_OPTION_ARGS[@]}" "${PI_USER}@${PI_HOST}" \
-  "cd /tmp/potato-os && PI_PASSWORD='${PI_PASSWORD}' POTATO_LLAMA_BUNDLE_SRC='/tmp/potato-os/.llama_bundle' ./bin/install_dev.sh"
+  "cd /tmp/camote-os && PI_PASSWORD='${PI_PASSWORD}' CAMOTE_LLAMA_BUNDLE_SRC='/tmp/camote-os/.llama_bundle' ./bin/install_dev.sh"
 report_stage_time "Install/update" "${stage_started_at}"
 
 status_json=""
@@ -167,7 +167,7 @@ if [ -z "${status_json}" ]; then
   if [ "${SHOW_REMOTE_DIAGNOSTICS}" = "1" ]; then
     log_stage "Collecting remote diagnostics..."
     SSHPASS="${PI_PASSWORD}" sshpass -e ssh "${SSH_OPTION_ARGS[@]}" "${PI_USER}@${PI_HOST}" \
-      "set +e; systemctl --no-pager --full status potato; echo '---'; journalctl -u potato -n 60 --no-pager" || true
+      "set +e; systemctl --no-pager --full status camote; echo '---'; journalctl -u camote -n 60 --no-pager" || true
   fi
   exit 1
 fi

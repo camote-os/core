@@ -6,7 +6,7 @@ const { waitUntilReady, makeStatusPayload } = require("./helpers");
 const MULTI_APP_RESPONSE = {
   apps: [],
   ui_apps: [
-    { id: "chat", name: "Potato Chat", has_ui: true, icon: "/app/chat/assets/icon.svg" },
+    { id: "chat", name: "Camote Chat", has_ui: true, icon: "/app/chat/assets/icon.svg" },
     { id: "testapp", name: "Test App", has_ui: true, icon: "" },
   ],
 };
@@ -81,7 +81,7 @@ test("sidebar keeps fixed width when icon rail is hidden (single-app)", async ({
       status: 200,
       body: JSON.stringify({
         apps: [],
-        ui_apps: [{ id: "chat", name: "Potato Chat", has_ui: true, icon: "/app/chat/assets/icon.svg" }],
+        ui_apps: [{ id: "chat", name: "Camote Chat", has_ui: true, icon: "/app/chat/assets/icon.svg" }],
       }),
     });
   });

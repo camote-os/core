@@ -8,8 +8,8 @@ Each OTA-enabled release publishes two assets:
 
 | Asset | Pattern | Example |
 |-------|---------|---------|
-| App tarball | `potato-os-<version>.tar.gz` | `potato-os-0.7.2.tar.gz` |
-| Checksum | `potato-os-<version>.tar.gz.sha256` | `potato-os-0.7.2.tar.gz.sha256` |
+| App tarball | `camote-os-<version>.tar.gz` | `camote-os-0.7.2.tar.gz` |
+| Checksum | `camote-os-<version>.tar.gz.sha256` | `camote-os-0.7.2.tar.gz.sha256` |
 
 These assets live on the `v<version>` GitHub Release alongside any image assets. Either can be published independently.
 
@@ -18,7 +18,7 @@ These assets live on the `v<version>` GitHub Release alongside any image assets.
 The tarball contains a single top-level directory with `core/`, `bin/`, and `requirements.txt`:
 
 ```
-potato-os-0.7.2/
+camote-os-0.7.2/
   core/              # Python application code + frontend assets
   bin/              # Operational scripts (run.sh, install_dev.sh, etc.)
   requirements.txt  # Python dependencies
@@ -42,7 +42,7 @@ This is the "single subdir" layout that `_find_update_root()` handles in `core/u
 The `.sha256` file contains one line in `sha256sum` format:
 
 ```
-<sha256hash>  potato-os-<version>.tar.gz
+<sha256hash>  camote-os-<version>.tar.gz
 ```
 
 Two-space separator between hash and filename, matching BSD/GNU `sha256sum` output.
@@ -57,11 +57,11 @@ mismatched checksum aborts the update. Every published release must include the
 
 `check_for_update()` in `core/update_state.py`:
 
-1. Queries `https://api.github.com/repos/potato-os/core/releases/latest`
-2. Iterates release assets looking for `name` matching `potato-os-*.tar.gz`
+1. Queries `https://api.github.com/repos/camote-os/core/releases/latest`
+2. Iterates release assets looking for `name` matching `camote-os-*.tar.gz`
 3. Saves the `browser_download_url` as `tarball_url`
 
-The `potato-os-` prefix prevents accidental matches against runtime tarballs (`ik_llama-*.tar.gz`).
+The `camote-os-` prefix prevents accidental matches against runtime tarballs (`ik_llama-*.tar.gz`).
 
 ## How the updater applies the tarball
 

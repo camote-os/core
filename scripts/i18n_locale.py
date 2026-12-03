@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""i18n locale helper for Potato OS.
+"""i18n locale helper for Camote OS.
 
 Scaffold a new language file or report translation coverage against the
 English source of truth (core/assets/locales/en.json).

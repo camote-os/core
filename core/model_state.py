@@ -1,7 +1,7 @@
-"""Model state -- Potato-specific adapter over inferno.model_registry.
+"""Model state -- Camote-specific adapter over inferno.model_registry.
 
 This module provides the RuntimeConfig-aware interface that the rest of
-Potato uses.  All registry, format, settings, and projector logic lives
+Camote uses.  All registry, format, settings, and projector logic lives
 in inferno.model_registry and inferno.model_families; this file supplies
 product-level defaults (device detection, default model selection) and
 translates RuntimeConfig into ModelStoreConfig for inferno.
@@ -86,7 +86,7 @@ from inferno.model_families import (
 
 
 # ---------------------------------------------------------------------------
-# Product-level constants (Potato-specific defaults)
+# Product-level constants (Camote-specific defaults)
 # ---------------------------------------------------------------------------
 
 MODEL_FILENAME = "Qwen3.5-2B-Q4_K_M.gguf"

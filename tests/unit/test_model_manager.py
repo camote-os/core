@@ -331,7 +331,7 @@ async def test_start_model_download_does_not_fail_precheck_when_free_space_unkno
 
 def test_resolve_model_runtime_path_follows_symlinks(runtime: RuntimeConfig):
     """Legacy SSD-backed models are symlinked — path resolution must follow them."""
-    external_dir = runtime.base_dir / "external-drive" / "potato-models"
+    external_dir = runtime.base_dir / "external-drive" / "camote-models"
     external_dir.mkdir(parents=True, exist_ok=True)
     real_file = external_dir / runtime.model_path.name
     real_file.write_bytes(b"gguf-on-ssd")

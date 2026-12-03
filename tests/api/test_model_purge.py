@@ -168,12 +168,12 @@ def test_upload_write_failure_clears_active_state_and_allows_retry(runtime, monk
     with TestClient(app) as client:
         failed = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "broken-upload.gguf"},
+            headers={"x-camote-filename": "broken-upload.gguf"},
             content=b"gguf",
         )
         retried = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "retry-upload.gguf"},
+            headers={"x-camote-filename": "retry-upload.gguf"},
             content=b"gguf",
         )
 

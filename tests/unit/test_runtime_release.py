@@ -118,7 +118,7 @@ def test_resolve_llama_bundle_src_prefers_local_slot_over_release(tmp_path):
 
 
 def test_resolve_llama_bundle_src_explicit_env_var_overrides_everything(tmp_path):
-    """POTATO_LLAMA_BUNDLE_SRC always wins over local slots and release URLs."""
+    """CAMOTE_LLAMA_BUNDLE_SRC always wins over local slots and release URLs."""
     script = (REPO_ROOT / "bin" / "install_dev.sh").read_text(encoding="utf-8")
     bundle_src_line = script.index("LLAMA_BUNDLE_SRC")
     slot_line = script.index("runtimes/${LLAMA_RUNTIME_FAMILY}")
@@ -131,7 +131,7 @@ def test_publish_runtime_dry_run_creates_tarball(tmp_path: Path):
     slot = tmp_path / "slot"
     _build_fake_runtime_slot(slot, family="ik_llama", commit="abc12345", profile="pi5-opt")
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_runtime.sh"), "--family", "ik_llama", "--slot-dir", str(slot), "--dry-run"],
         check=True,
@@ -154,7 +154,7 @@ def test_publish_runtime_dry_run_creates_tarball(tmp_path: Path):
 def test_publish_runtime_dry_run_rejects_missing_slot(tmp_path: Path):
     """Missing slot directory must cause a hard failure."""
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_runtime.sh"), "--family", "ik_llama", "--slot-dir", "/nonexistent", "--dry-run"],
         check=False,
@@ -173,7 +173,7 @@ def test_publish_runtime_dry_run_rejects_missing_server_binary(tmp_path: Path):
     slot.mkdir()
     (slot / "runtime.json").write_text('{"commit":"abc","family":"ik_llama","profile":"pi5-opt"}')
     env = os.environ.copy()
-    env["POTATO_GITHUB_REPO"] = "test/repo"
+    env["CAMOTE_GITHUB_REPO"] = "test/repo"
     result = subprocess.run(
         [str(REPO_ROOT / "bin" / "publish_runtime.sh"), "--family", "ik_llama", "--slot-dir", str(slot), "--dry-run"],
         check=False,
@@ -190,8 +190,8 @@ def test_runtime_release_lib_provides_download_helpers():
     script = (REPO_ROOT / "bin" / "lib" / "runtime_release.sh").read_text(encoding="utf-8")
     assert "download_and_extract_runtime" in script
     assert "resolve_latest_runtime_release_url" in script
-    assert "POTATO_LLAMA_RELEASE_URL" in script
-    assert "POTATO_GITHUB_REPO" in script
+    assert "CAMOTE_LLAMA_RELEASE_URL" in script
+    assert "CAMOTE_GITHUB_REPO" in script
     # P1 fix: curl-only fallback so auto-detect works without gh CLI
     assert "api.github.com" in script
     assert "browser_download_url" in script
@@ -201,5 +201,5 @@ def test_install_dev_supports_release_download_fallback():
     """Contract: install_dev.sh sources the release helpers or references RELEASE_URL."""
     script = (REPO_ROOT / "bin" / "install_dev.sh").read_text(encoding="utf-8")
     has_source = "runtime_release.sh" in script
-    has_env_var = "POTATO_LLAMA_RELEASE_URL" in script
+    has_env_var = "CAMOTE_LLAMA_RELEASE_URL" in script
     assert has_source or has_env_var, "install_dev.sh must support release download fallback"

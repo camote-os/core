@@ -62,15 +62,15 @@ def test_terminal_sends_input_receives_output(terminal_client):
         _recv_until(ws, lambda m: m["type"] == "output")
 
         # Send a command
-        ws.send_text(json.dumps({"type": "input", "data": "echo potato-terminal-test\r"}))
+        ws.send_text(json.dumps({"type": "input", "data": "echo camote-terminal-test\r"}))
 
         # Wait for the echoed output
         msgs = _recv_until(
             ws,
-            lambda m: m["type"] == "output" and "potato-terminal-test" in m.get("data", ""),
+            lambda m: m["type"] == "output" and "camote-terminal-test" in m.get("data", ""),
         )
         combined = "".join(m.get("data", "") for m in msgs if m["type"] == "output")
-        assert "potato-terminal-test" in combined
+        assert "camote-terminal-test" in combined
 
 
 def test_terminal_resize(terminal_client):

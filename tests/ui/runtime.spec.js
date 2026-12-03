@@ -401,7 +401,7 @@ test("model upload sends file with filename header", async ({ page }) => {
 
   await page.route("**/internal/models/upload", async (route) => {
     sawUpload = true;
-    uploadName = route.request().headers()["x-potato-filename"] || "";
+    uploadName = route.request().headers()["x-camote-filename"] || "";
     await route.fulfill({
       status: 200,
       contentType: "application/json",

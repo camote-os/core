@@ -2,11 +2,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SOURCE_DIR="${POTATO_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/llama.cpp}"
-OUTPUT_ROOT="${POTATO_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
-PROFILE="${POTATO_LLAMA_BUILD_PROFILE:-pi5-opt}"
-JOBS="${POTATO_LLAMA_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
-CLEAN_BUILD="${POTATO_LLAMA_BUILD_CLEAN:-0}"
+SOURCE_DIR="${CAMOTE_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/llama.cpp}"
+OUTPUT_ROOT="${CAMOTE_LLAMA_BUNDLE_ROOT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary}"
+PROFILE="${CAMOTE_LLAMA_BUILD_PROFILE:-pi5-opt}"
+JOBS="${CAMOTE_LLAMA_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+CLEAN_BUILD="${CAMOTE_LLAMA_BUILD_CLEAN:-0}"
 
 usage() {
   cat <<'EOF'
@@ -20,11 +20,11 @@ Profiles:
   pi5-opt   Pi5-targeted build (GGML_NATIVE + KleidiAI + LTO + OpenBLAS)
 
 Environment overrides:
-  POTATO_LLAMA_CPP_SOURCE
-  POTATO_LLAMA_BUNDLE_ROOT
-  POTATO_LLAMA_BUILD_PROFILE
-  POTATO_LLAMA_BUILD_JOBS
-  POTATO_LLAMA_BUILD_CLEAN=1
+  CAMOTE_LLAMA_CPP_SOURCE
+  CAMOTE_LLAMA_BUNDLE_ROOT
+  CAMOTE_LLAMA_BUILD_PROFILE
+  CAMOTE_LLAMA_BUILD_JOBS
+  CAMOTE_LLAMA_BUILD_CLEAN=1
 EOF
 }
 
@@ -134,7 +134,7 @@ if [ -n "${pi_model}" ] && [[ "${pi_model}" != *"Raspberry Pi 5"* ]]; then
   printf 'WARNING: Non-Pi5 model detected: %s\n' "${pi_model}" >&2
 fi
 
-build_dir="/tmp/potato-llama-build-${PROFILE}"
+build_dir="/tmp/camote-llama-build-${PROFILE}"
 if [ "${CLEAN_BUILD}" = "1" ]; then
   rm -rf "${build_dir}"
 fi

@@ -1,12 +1,12 @@
-"""Network trust-boundary middleware for the Potato OS portal.
+"""Network trust-boundary middleware for the Camote OS portal.
 
-Potato OS is unauthenticated by design on a trusted LAN, but two browser-driven
+Camote OS is unauthenticated by design on a trusted LAN, but two browser-driven
 attacks reach beyond that model and are worth closing:
 
 * **DNS rebinding** — a malicious page rebinds its own domain to the Pi's IP,
   becoming same-origin and bypassing the terminal's Origin check. A strict
   ``Host`` allowlist defeats it: the browser always sends the *typed* domain as
-  ``Host``, so a rebound ``Host: evil.com`` is rejected while ``potato.local``
+  ``Host``, so a rebound ``Host: evil.com`` is rejected while ``camote.local``
   and direct-IP access still work.
 
 * **Simple-request CSRF** — a cross-site ``fetch`` with a "simple" content type
@@ -25,25 +25,25 @@ import os
 import socket
 from urllib.parse import urlparse
 
-# mDNS names (potato.local, potato-a3f.local, …) always pass.
+# mDNS names (camote.local, camote-a3f.local, …) always pass.
 _ALLOWED_SUFFIXES = (".local",)
 _ALLOWED_EXACT = {"localhost"}
 
 # Header the browser must send on state-changing /internal/* requests. A
 # cross-origin page cannot set this without a CORS preflight, which the app
 # does not answer — so its presence proves the request is same-origin.
-CSRF_HEADER = "x-potato-csrf"
+CSRF_HEADER = "x-camote-csrf"
 CSRF_PROTECTED_PREFIX = "/internal/"
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
 def allowed_hosts_from_env() -> frozenset[str]:
-    """Extra exact hostnames/IPs from ``POTATO_ALLOWED_HOSTS`` (comma-separated).
+    """Extra exact hostnames/IPs from ``CAMOTE_ALLOWED_HOSTS`` (comma-separated).
 
     Use this for a public hostname or a non-private IP the device is reached
     through (a tunnel, a custom DNS name). LAN/private access needs no config.
     """
-    raw = os.environ.get("POTATO_ALLOWED_HOSTS", "")
+    raw = os.environ.get("CAMOTE_ALLOWED_HOSTS", "")
     return frozenset(h.strip().lower() for h in raw.split(",") if h.strip())
 
 
@@ -195,7 +195,7 @@ class CsrfHeaderMiddleware:
             # always send Origin on cross-origin requests (and JS cannot remove
             # it), so a same-origin page proves itself with Origin + our header,
             # a cross-origin attacker can't set the header and is rejected, and
-            # non-browser clients (curl, potatoctl, tests) send no Origin and
+            # non-browser clients (curl, camotectl, tests) send no Origin and
             # are correctly exempt — they were never a CSRF vector.
             if (
                 path.startswith(CSRF_PROTECTED_PREFIX)

@@ -1,12 +1,12 @@
 "use strict";
 
-// Minimal, dependency-free i18n for the Potato OS front-end.
+// Minimal, dependency-free i18n for the Camote OS front-end.
 //
 // - `en.json` is the source of truth; other locales fall back to it per key,
 //   so a partial translation never breaks the UI.
 // - Static markup is translated declaratively via `data-i18n` attributes
 //   (see applyTranslations); dynamic JS strings call `t()` directly.
-// - Active language: localStorage `potato_lang` → navigator.language → "en".
+// - Active language: localStorage `camote_lang` → navigator.language → "en".
 //
 // Contributing a language = copy en.json, translate the values, add the code
 // to SUPPORTED, and open a PR. The locale-coverage test guards completeness.
@@ -44,7 +44,7 @@ function _isSupported(lang) {
 
 export function resolveInitialLang() {
   try {
-    const saved = localStorage.getItem("potato_lang");
+    const saved = localStorage.getItem("camote_lang");
     if (_isSupported(saved)) return saved;
   } catch { /* private mode / quota */ }
   const nav = String((typeof navigator !== "undefined" && navigator.language) || DEFAULT_LANG)
@@ -93,7 +93,7 @@ export async function initI18n() {
   // across devices) → navigator language → English.
   let chosen = null;
   try {
-    const saved = localStorage.getItem("potato_lang");
+    const saved = localStorage.getItem("camote_lang");
     if (_isSupported(saved)) chosen = saved;
   } catch { /* private mode */ }
   if (!chosen) chosen = await _fetchServerLang();
@@ -193,7 +193,7 @@ export function onLangChange(fn) {
 export async function setLang(lang) {
   if (!_isSupported(lang) || lang === _lang) return;
   _lang = lang;
-  try { localStorage.setItem("potato_lang", lang); } catch { /* quota */ }
+  try { localStorage.setItem("camote_lang", lang); } catch { /* quota */ }
   _persistServerLang(lang);
   _dict = lang === DEFAULT_LANG ? _fallback : await _fetchLocale(lang).catch(() => _fallback);
   if (typeof document !== "undefined") {

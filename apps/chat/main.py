@@ -40,12 +40,12 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
 
 
 async def main() -> None:
-    socket_path = os.environ.get("POTATO_SOCKET_PATH", "")
+    socket_path = os.environ.get("CAMOTE_SOCKET_PATH", "")
     if not socket_path:
-        logger.error("POTATO_SOCKET_PATH not set")
+        logger.error("CAMOTE_SOCKET_PATH not set")
         sys.exit(1)
 
-    app_id = os.environ.get("POTATO_APP_ID", "chat")
+    app_id = os.environ.get("CAMOTE_APP_ID", "chat")
     logger.info("Starting %s (socket=%s)", app_id, socket_path)
 
     loop = asyncio.get_event_loop()

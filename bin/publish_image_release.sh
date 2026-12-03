@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Publish a built Potato OS image to GitHub Releases.
+# Publish a built Camote OS image to GitHub Releases.
 #
 # The generated manifest uses HTTPS URLs pointing at the release assets,
 # so users can paste the manifest URL into Raspberry Pi Imager's
@@ -17,7 +17,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${REPO_ROOT}/bin/lib/branding.sh"
 # shellcheck source=lib/build_helpers.sh
 source "${REPO_ROOT}/bin/lib/build_helpers.sh"
-GITHUB_REPO="${POTATO_GITHUB_REPO:-potato-os/core}"
+GITHUB_REPO="${CAMOTE_GITHUB_REPO:-camote-os/core}"
 
 VERSION=""
 BUNDLE_DIR=""
@@ -26,7 +26,7 @@ VARIANT="lite"
 
 usage() {
   cat <<'EOF'
-Publish a Potato OS image to GitHub Releases.
+Publish a Camote OS image to GitHub Releases.
 
 Usage:
   ./bin/publish_image_release.sh --version <tag> [options]
@@ -69,17 +69,17 @@ command -v python3 >/dev/null 2>&1 || die "python3 is required"
 
 # ── Locate bundle ──────────────────────────────────────────────────────
 if [ -z "${BUNDLE_DIR}" ]; then
-  OUTPUT_DIR="${POTATO_IMAGE_OUTPUT_DIR:-${REPO_ROOT}/output/images}"
+  OUTPUT_DIR="${CAMOTE_IMAGE_OUTPUT_DIR:-${REPO_ROOT}/output/images}"
   BUNDLE_DIR="$(find "${OUTPUT_DIR}" -mindepth 1 -maxdepth 1 -type d -name "local-test-${VARIANT}-*" 2>/dev/null | sort | tail -n 1 || true)"
   [ -n "${BUNDLE_DIR}" ] || die "No local-test-${VARIANT}-* bundle found in ${OUTPUT_DIR}. Build an image first."
 fi
 [ -d "${BUNDLE_DIR}" ] || die "Bundle directory does not exist: ${BUNDLE_DIR}"
 
 # ── Validate bundle contents ───────────────────────────────────────────
-IMAGE_FILE="$(find "${BUNDLE_DIR}" -maxdepth 1 -name 'potato-*.img.xz' -o -name 'potato-*.img' | sort | tail -n 1 || true)"
-[ -n "${IMAGE_FILE}" ] || die "No potato-*.img.xz or *.img found in ${BUNDLE_DIR}"
+IMAGE_FILE="$(find "${BUNDLE_DIR}" -maxdepth 1 -name 'camote-*.img.xz' -o -name 'camote-*.img' | sort | tail -n 1 || true)"
+[ -n "${IMAGE_FILE}" ] || die "No camote-*.img.xz or *.img found in ${BUNDLE_DIR}"
 
-ICON_FILE="${BUNDLE_DIR}/potato-imager-icon.svg"
+ICON_FILE="${BUNDLE_DIR}/camote-imager-icon.svg"
 [ -f "${ICON_FILE}" ] || die "Missing icon: ${ICON_FILE}"
 
 CHECKSUMS_FILE="${BUNDLE_DIR}/SHA256SUMS"
@@ -97,20 +97,20 @@ from core.__version__ import __version__; print(__version__)
 # ── Build release asset URLs ───────────────────────────────────────────
 DOWNLOAD_BASE="https://github.com/${GITHUB_REPO}/releases/download/${VERSION}"
 IMAGE_URL="${DOWNLOAD_BASE}/${IMAGE_NAME}"
-ICON_URL="${DOWNLOAD_BASE}/potato-imager-icon.svg"
-MANIFEST_NAME="potato-${VARIANT}.rpi-imager-manifest"
+ICON_URL="${DOWNLOAD_BASE}/camote-imager-icon.svg"
+MANIFEST_NAME="camote-${VARIANT}.rpi-imager-manifest"
 
 # ── Regenerate manifest with release URLs ──────────────────────────────
 STAGING="$(mktemp -d)"
 trap 'rm -rf "${STAGING}"' EXIT
 
 MANIFEST_PATH="${STAGING}/${MANIFEST_NAME}"
-generate_potato_manifest "${IMAGE_FILE}" "${MANIFEST_PATH}" "${ICON_URL}" "${VARIANT}" "${VERSION}" "${IMAGE_URL}" \
+generate_camote_manifest "${IMAGE_FILE}" "${MANIFEST_PATH}" "${ICON_URL}" "${VARIANT}" "${VERSION}" "${IMAGE_URL}" \
   || die "Manifest generation failed"
 
 printf '\n'
 printf '┌─────────────────────────────────────────────────┐\n'
-printf '│ Potato OS Image Release                         │\n'
+printf '│ Camote OS Image Release                         │\n'
 printf '├─────────────────────────────────────────────────┤\n'
 printf '│ Version:    %-36s│\n' "${VERSION}"
 printf '│ App:        %-36s│\n' "${APP_VERSION}"
@@ -124,7 +124,7 @@ printf '\n'
 printf 'Assets to upload:\n'
 printf '  1. %s\n' "${IMAGE_NAME}"
 printf '  2. %s\n' "${MANIFEST_NAME}"
-printf '  3. potato-imager-icon.svg\n'
+printf '  3. camote-imager-icon.svg\n'
 printf '  4. SHA256SUMS\n'
 printf '\n'
 printf 'Raspberry Pi Imager URL:\n'
@@ -153,7 +153,7 @@ fi
 PUSH_REMOTE="$(find_github_remote "${GITHUB_REPO}")"
 
 RELEASE_NOTES="$(cat <<NOTES
-## Potato OS ${VERSION}
+## Camote OS ${VERSION}
 
 Local AI chat on Raspberry Pi 4 / 5 — zero cloud dependency.
 
@@ -173,7 +173,7 @@ Local AI chat on Raspberry Pi 4 / 5 — zero cloud dependency.
    ${DOWNLOAD_BASE}/${MANIFEST_NAME}
    \`\`\`
 4. Click **Apply & Restart**
-5. Select **Potato OS** and flash
+5. Select **Camote OS** and flash
 
 ### Direct download
 
@@ -206,7 +206,7 @@ if ! gh release create "${VERSION}" \
   "${ICON_FILE}" \
   "${CHECKSUMS_FILE}" \
   --repo "${GITHUB_REPO}" \
-  --title "Potato OS ${VERSION}" \
+  --title "Camote OS ${VERSION}" \
   --notes "${RELEASE_NOTES}"; then
   printf 'Release creation failed — cleaning up local tag %s\n' "${VERSION}" >&2
   git tag -d "${VERSION}" 2>/dev/null || true
@@ -224,7 +224,7 @@ printf '\nRaspberry Pi Imager URL:\n  %s/%s\n' "${DOWNLOAD_BASE}" "${MANIFEST_NA
 # ── Update stable pointer release ─────────────────────────────────────
 # Maintains a "stable" release with manifests for each variant so docs
 # can link to a version-independent URL:
-#   https://github.com/<repo>/releases/download/stable/potato-lite.rpi-imager-manifest
+#   https://github.com/<repo>/releases/download/stable/camote-lite.rpi-imager-manifest
 # Assets are uploaded/replaced individually — the release is never
 # deleted and recreated, so a transient failure cannot break the
 # existing public URL.
@@ -233,7 +233,7 @@ STABLE_BASE="https://github.com/${GITHUB_REPO}/releases/download/${STABLE_TAG}"
 
 # Regenerate manifest with download URLs pointing at the versioned release assets
 STABLE_MANIFEST="${STAGING}/${MANIFEST_NAME}"
-generate_potato_manifest "${IMAGE_FILE}" "${STABLE_MANIFEST}" "${STABLE_BASE}/${POTATO_ICON_FILENAME}" "${VARIANT}" "${VERSION}" "${IMAGE_URL}" \
+generate_camote_manifest "${IMAGE_FILE}" "${STABLE_MANIFEST}" "${STABLE_BASE}/${CAMOTE_ICON_FILENAME}" "${VARIANT}" "${VERSION}" "${IMAGE_URL}" \
   || die "Stable manifest generation failed"
 
 printf '\nUpdating stable pointer release...\n'
@@ -246,7 +246,7 @@ if ! gh release view "${STABLE_TAG}" --repo "${GITHUB_REPO}" >/dev/null 2>&1; th
   fi
   gh release create "${STABLE_TAG}" \
     --repo "${GITHUB_REPO}" \
-    --title "Potato OS (latest stable)" \
+    --title "Camote OS (latest stable)" \
     --notes "Pointer release — always tracks the latest stable image." \
     --prerelease \
     || { printf 'WARNING: stable release creation failed (non-fatal)\n' >&2; true; }
@@ -267,7 +267,7 @@ gh release upload "${STABLE_TAG}" \
 # Update release notes to reflect the current version
 gh release edit "${STABLE_TAG}" \
   --repo "${GITHUB_REPO}" \
-  --notes "Pointer release — always tracks the latest stable image. Current: ${VERSION} (${VARIANT}). Use this URL in Raspberry Pi Imager: \`${STABLE_BASE}/potato-${VARIANT}.rpi-imager-manifest\`" \
+  --notes "Pointer release — always tracks the latest stable image. Current: ${VERSION} (${VARIANT}). Use this URL in Raspberry Pi Imager: \`${STABLE_BASE}/camote-${VARIANT}.rpi-imager-manifest\`" \
   2>/dev/null || true
 
 printf '\nStable Imager URL:\n  %s/%s\n' "${STABLE_BASE}" "${MANIFEST_NAME}"

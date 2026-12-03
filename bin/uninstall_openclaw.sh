@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-contained OpenClaw uninstaller for Potato OS.
+# Self-contained OpenClaw uninstaller for Camote OS.
 # Designed to be run as: curl -fsSL <raw-url> | sudo bash
 set -euo pipefail
 
@@ -14,7 +14,7 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
-printf '=== OpenClaw uninstaller for Potato OS ===\n'
+printf '=== OpenClaw uninstaller for Camote OS ===\n'
 printf 'User: %s  Home: %s\n\n' "${REAL_USER}" "${REAL_HOME}"
 
 # ── Phase 1: Stop and remove systemd service ──────────────────────────────────

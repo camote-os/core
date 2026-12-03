@@ -14,7 +14,7 @@ def test_upload_rejects_body_over_detected_limit(runtime, monkeypatch):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "too-large.gguf"},
+            headers={"x-camote-filename": "too-large.gguf"},
             content=b"gguf",
         )
 
@@ -31,7 +31,7 @@ def test_upload_rejection_includes_max_upload_bytes(runtime, monkeypatch):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "too-large.gguf"},
+            headers={"x-camote-filename": "too-large.gguf"},
             content=b"gguf",
         )
 
@@ -48,7 +48,7 @@ def test_upload_allows_body_when_limit_disabled(runtime, monkeypatch):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "large-ok.gguf"},
+            headers={"x-camote-filename": "large-ok.gguf"},
             content=b"gguf",
         )
 
@@ -74,7 +74,7 @@ def test_upload_returns_500_when_models_state_corrupted(runtime, monkeypatch):
     with TestClient(app) as client:
         response = client.post(
             "/internal/models/upload",
-            headers={"x-potato-filename": "corrupt-test.gguf"},
+            headers={"x-camote-filename": "corrupt-test.gguf"},
             content=b"gguf",
         )
 

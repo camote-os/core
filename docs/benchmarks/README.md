@@ -1,6 +1,6 @@
 # Benchmarks
 
-Performance measurements for Potato OS across models, quantizations, runtimes
+Performance measurements for Camote OS across models, quantizations, runtimes
 (ik_llama vs upstream llama.cpp), and Raspberry Pi hardware.
 
 Numbers here come from **real hardware runs** — this index defines the common
@@ -33,14 +33,14 @@ Always include a **Hardware** table (board, RAM, storage, runtime build) and a
 
 ## Capturing results
 
-### Quick snapshot — `potatoctl bench`
+### Quick snapshot — `camotectl bench`
 
-On the Pi (or against `POTATO_URL`), run one timed generation and get a
+On the Pi (or against `CAMOTE_URL`), run one timed generation and get a
 ready-to-paste row:
 
 ```bash
-potatoctl bench                       # default prompt, 128 tokens
-potatoctl bench "Summarize X." 256    # custom prompt / token budget
+camotectl bench                       # default prompt, 128 tokens
+camotectl bench "Summarize X." 256    # custom prompt / token budget
 ```
 
 It reads device, runtime, power, temperature and throttle state from `/status`,

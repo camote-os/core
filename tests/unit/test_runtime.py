@@ -274,9 +274,9 @@ async def test_fetch_remote_content_length_uses_streaming_range_fallback_without
 
 
 def test_runtime_from_env_defaults_to_llama_and_disables_fake_fallback(monkeypatch):
-    monkeypatch.delenv("POTATO_CHAT_BACKEND", raising=False)
-    monkeypatch.delenv("POTATO_ALLOW_FAKE_FALLBACK", raising=False)
-    monkeypatch.setenv("POTATO_BASE_DIR", "/tmp/potato-test")
+    monkeypatch.delenv("CAMOTE_CHAT_BACKEND", raising=False)
+    monkeypatch.delenv("CAMOTE_ALLOW_FAKE_FALLBACK", raising=False)
+    monkeypatch.setenv("CAMOTE_BASE_DIR", "/tmp/camote-test")
 
     runtime = RuntimeConfig.from_env()
 
@@ -639,12 +639,12 @@ def test_classify_runtime_device_identifies_other_pi():
 
 
 def test_large_model_warn_threshold_defaults_to_5gib(monkeypatch):
-    monkeypatch.delenv("POTATO_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", raising=False)
+    monkeypatch.delenv("CAMOTE_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", raising=False)
     assert get_large_model_warn_threshold_bytes() == LARGE_MODEL_UNSUPPORTED_PI_WARN_BYTES_DEFAULT
 
 
 def test_large_model_warn_threshold_honors_env_override(monkeypatch):
-    monkeypatch.setenv("POTATO_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", "12345")
+    monkeypatch.setenv("CAMOTE_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", "12345")
     assert get_large_model_warn_threshold_bytes() == 12345
 
 
@@ -725,7 +725,7 @@ async def test_ensure_compatible_runtime_switches_on_pi4(monkeypatch, runtime, t
         "family": "llama_cpp", "commit": "abc", "profile": "pi4-opt",
     }))
     # Simulate ik_llama as current runtime
-    marker_path = runtime.base_dir / "llama" / ".potato-llama-runtime-bundle.json"
+    marker_path = runtime.base_dir / "llama" / ".camote-llama-runtime-bundle.json"
     marker_path.parent.mkdir(parents=True, exist_ok=True)
     marker_path.write_text(json.dumps({"family": "ik_llama", "profile": "pi5-opt"}))
 
@@ -740,7 +740,7 @@ async def test_ensure_compatible_runtime_switches_on_pi4(monkeypatch, runtime, t
 @pytest.mark.anyio
 async def test_ensure_compatible_runtime_noop_on_pi5(monkeypatch, runtime):
     import json
-    marker_path = runtime.base_dir / "llama" / ".potato-llama-runtime-bundle.json"
+    marker_path = runtime.base_dir / "llama" / ".camote-llama-runtime-bundle.json"
     marker_path.parent.mkdir(parents=True, exist_ok=True)
     marker_path.write_text(json.dumps({"family": "ik_llama", "profile": "pi5-opt"}))
 
@@ -782,7 +782,7 @@ async def test_ensure_compatible_runtime_detects_family_from_runtime_json_when_n
 @pytest.mark.anyio
 async def test_ensure_compatible_runtime_noop_when_already_llama_cpp(monkeypatch, runtime):
     import json
-    marker_path = runtime.base_dir / "llama" / ".potato-llama-runtime-bundle.json"
+    marker_path = runtime.base_dir / "llama" / ".camote-llama-runtime-bundle.json"
     marker_path.parent.mkdir(parents=True, exist_ok=True)
     marker_path.write_text(json.dumps({"family": "llama_cpp", "profile": "pi4-opt"}))
 
@@ -858,7 +858,7 @@ def test_runtime_config_model_path_uses_device_default_on_pi4(monkeypatch):
     """P1: model_path should align with the Pi 4 default model, not hardcode 2B."""
     from core.model_state import MODEL_FILENAME_PI4
     monkeypatch.setattr("core.runtime_state._read_pi_device_model_name", lambda: "Raspberry Pi 4 Model B Rev 1.4")
-    monkeypatch.delenv("POTATO_MODEL_PATH", raising=False)
+    monkeypatch.delenv("CAMOTE_MODEL_PATH", raising=False)
     config = RuntimeConfig.from_env()
     assert config.model_path.name == MODEL_FILENAME_PI4
 
@@ -867,7 +867,7 @@ def test_runtime_config_model_path_uses_2b_on_pi5(monkeypatch):
     """P1: Pi 5 should still default to 2B."""
     from core.model_state import MODEL_FILENAME
     monkeypatch.setattr("core.runtime_state._read_pi_device_model_name", lambda: "Raspberry Pi 5 Model B Rev 1.0")
-    monkeypatch.delenv("POTATO_MODEL_PATH", raising=False)
+    monkeypatch.delenv("CAMOTE_MODEL_PATH", raising=False)
     config = RuntimeConfig.from_env()
     assert config.model_path.name == MODEL_FILENAME
 
@@ -910,8 +910,8 @@ def test_pi4_power_calibration_defaults_differ_from_pi5(monkeypatch):
         POWER_CALIBRATION_DEFAULT_B_PI4,
         _get_power_calibration_default_coefficients,
     )
-    monkeypatch.delenv("POTATO_POWER_ESTIMATE_ADJUST_A", raising=False)
-    monkeypatch.delenv("POTATO_POWER_ESTIMATE_ADJUST_B", raising=False)
+    monkeypatch.delenv("CAMOTE_POWER_ESTIMATE_ADJUST_A", raising=False)
+    monkeypatch.delenv("CAMOTE_POWER_ESTIMATE_ADJUST_B", raising=False)
 
     # Pi 4: uses Pi 4 coefficients
     monkeypatch.setattr("core.runtime_state._read_pi_device_model_name", lambda: "Raspberry Pi 4 Model B Rev 1.4")
@@ -1562,7 +1562,7 @@ def _sparse_model(path, size_bytes: int):
 
 
 def test_resolve_llama_ctx_size_prefers_persisted_override(tmp_path, monkeypatch):
-    monkeypatch.setenv("POTATO_CTX_SIZE", "12288")
+    monkeypatch.setenv("CAMOTE_CTX_SIZE", "12288")
     model = _sparse_model(tmp_path / "big.gguf", 6 * 1024**3)
 
     assert runtime_state.resolve_llama_ctx_size(
@@ -1573,7 +1573,7 @@ def test_resolve_llama_ctx_size_prefers_persisted_override(tmp_path, monkeypatch
 
 
 def test_resolve_llama_ctx_size_honors_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("POTATO_CTX_SIZE", "12288")
+    monkeypatch.setenv("CAMOTE_CTX_SIZE", "12288")
     model = _sparse_model(tmp_path / "big.gguf", 6 * 1024**3)
 
     assert runtime_state.resolve_llama_ctx_size(
@@ -1584,7 +1584,7 @@ def test_resolve_llama_ctx_size_honors_env(tmp_path, monkeypatch):
 
 
 def test_resolve_llama_ctx_size_lowers_large_model_on_pi5_8gb(tmp_path, monkeypatch):
-    monkeypatch.delenv("POTATO_CTX_SIZE", raising=False)
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
     model = _sparse_model(tmp_path / "big.gguf", 6 * 1024**3)
 
     assert runtime_state.resolve_llama_ctx_size(
@@ -1595,7 +1595,7 @@ def test_resolve_llama_ctx_size_lowers_large_model_on_pi5_8gb(tmp_path, monkeypa
 
 
 def test_resolve_llama_ctx_size_keeps_default_for_small_model(tmp_path, monkeypatch):
-    monkeypatch.delenv("POTATO_CTX_SIZE", raising=False)
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
     model = _sparse_model(tmp_path / "small.gguf", 1300 * 1024**2)
 
     assert runtime_state.resolve_llama_ctx_size(
@@ -1606,7 +1606,7 @@ def test_resolve_llama_ctx_size_keeps_default_for_small_model(tmp_path, monkeypa
 
 
 def test_resolve_llama_ctx_size_defaults_when_model_missing(tmp_path, monkeypatch):
-    monkeypatch.delenv("POTATO_CTX_SIZE", raising=False)
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
 
     assert runtime_state.resolve_llama_ctx_size(
         device_class="pi5-8gb",

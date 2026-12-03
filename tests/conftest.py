@@ -5,7 +5,7 @@ from pathlib import Path
 
 # TestClient talks to the app as http://testserver; allow that Host through the
 # trust-boundary middleware. Must be set before create_app captures the env.
-os.environ.setdefault("POTATO_ALLOWED_HOSTS", "testserver")
+os.environ.setdefault("CAMOTE_ALLOWED_HOSTS", "testserver")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +15,7 @@ from core.main import RuntimeConfig, create_app, get_runtime
 
 @pytest.fixture
 def runtime(tmp_path: Path) -> RuntimeConfig:
-    base = tmp_path / "potato"
+    base = tmp_path / "camote"
     model_dir = base / "models"
     state_dir = base / "state"
     model_dir.mkdir(parents=True)

@@ -1,6 +1,6 @@
-# Flashing Potato OS
+# Flashing Camote OS
 
-Step-by-step guide for flashing Potato OS to a microSD card using Raspberry Pi Imager.
+Step-by-step guide for flashing Camote OS to a microSD card using Raspberry Pi Imager.
 
 ## What you need
 
@@ -26,7 +26,7 @@ Launch Raspberry Pi Imager. You will see the device selection screen. Click **Ap
 
 <img src="assets/install_steps/01-device-selection.jpg" alt="Device selection screen" width="680">
 
-### 2. Add the Potato OS repository
+### 2. Add the Camote OS repository
 
 In the App Options dialog, click **Edit** next to **Content Repository**.
 
@@ -35,7 +35,7 @@ In the App Options dialog, click **Edit** next to **Content Repository**.
 Select **Use custom URL** and paste the following manifest URL:
 
 ```
-https://github.com/potato-os/core/releases/download/stable/potato-lite.rpi-imager-manifest
+https://github.com/camote-os/core/releases/download/stable/camote-lite.rpi-imager-manifest
 ```
 
 Click **Apply & Restart**.
@@ -44,13 +44,13 @@ Click **Apply & Restart**.
 
 ### 3. Select your device
 
-Imager restarts and shows **"Using data from github.com"** in the title bar. Potato OS supports Raspberry Pi 5 and Raspberry Pi 4 — select your device and click **Next**.
+Imager restarts and shows **"Using data from github.com"** in the title bar. Camote OS supports Raspberry Pi 5 and Raspberry Pi 4 — select your device and click **Next**.
 
-<img src="assets/install_steps/04-imager-restarted.jpg" alt="Imager restarted with Potato OS data" width="680">
+<img src="assets/install_steps/04-imager-restarted.jpg" alt="Imager restarted with Camote OS data" width="680">
 
-### 4. Select Potato OS
+### 4. Select Camote OS
 
-Choose the **Potato OS (lite)** entry — it shows as recommended. Click **Next**.
+Choose the **Camote OS (lite)** entry — it shows as recommended. Click **Next**.
 
 <img src="assets/install_steps/05-os-selection.jpg" alt="OS selection" width="680">
 
@@ -64,19 +64,19 @@ Pick your microSD card from the list. Make sure you select the right one — all
 
 The Imager walks you through five customisation screens. Fill in each one and click **Next**.
 
-**Hostname** — Set this to `potato`. This is required for `http://potato.local` to work on your network.
+**Hostname** — Set this to `camote`. This is required for `http://camote.local` to work on your network.
 
-> **Running more than one Potato OS unit on the same network?** Two units both
-> named `potato` collide over mDNS and the second becomes unreachable at
-> `potato.local`. Give each unit a distinct hostname here (e.g. `potato-lab`,
-> `potato-2`) — it will then be reachable at `http://<that-name>.local`.
+> **Running more than one Camote OS unit on the same network?** Two units both
+> named `camote` collide over mDNS and the second becomes unreachable at
+> `camote.local`. Give each unit a distinct hostname here (e.g. `camote-lab`,
+> `camote-2`) — it will then be reachable at `http://<that-name>.local`.
 > Alternatively, to auto-append a short suffix derived from the MAC address
-> (e.g. `potato-a3f.local`) without naming each unit by hand: after flashing,
+> (e.g. `camote-a3f.local`) without naming each unit by hand: after flashing,
 > re-open the SD card's **boot** partition on your computer and create a file
-> named `potato-firstboot.env` containing the single line
-> `POTATO_HOSTNAME_SUFFIX_FROM_MAC=1`. The first-boot service reads it and each
+> named `camote-firstboot.env` containing the single line
+> `CAMOTE_HOSTNAME_SUFFIX_FROM_MAC=1`. The first-boot service reads it and each
 > unit picks a unique hostname automatically. (This only works if you leave the
-> Imager hostname at the default `potato`; an explicit hostname always wins.)
+> Imager hostname at the default `camote`; an explicit hostname always wins.)
 
 <img src="assets/install_steps/07-hostname.jpg" alt="Hostname setting" width="680">
 
@@ -123,36 +123,36 @@ When writing is complete, the card is ejected automatically. Remove it from your
 1. Insert the flashed microSD card into your Pi 5
 2. Connect power and network (Ethernet or the Wi-Fi you configured above)
 3. Wait for the Pi to boot — this takes a minute or two on the first start
-4. Open `http://potato.local` in a browser on the same network
+4. Open `http://camote.local` in a browser on the same network
 
-On first boot, Potato OS automatically starts downloading a starter model — **Qwen3.5-2B** (~1.8 GB), a small but capable language model that runs well on Pi 5 hardware. A 5-minute countdown timer is shown before the download begins, giving you time to cancel if you want to skip it or load a different model later. Download speed depends on your internet connection. Once the download finishes and the model loads, the status shows **CONNECTED** and you can start chatting.
+On first boot, Camote OS automatically starts downloading a starter model — **Qwen3.5-2B** (~1.8 GB), a small but capable language model that runs well on Pi 5 hardware. A 5-minute countdown timer is shown before the download begins, giving you time to cancel if you want to skip it or load a different model later. Download speed depends on your internet connection. Once the download finishes and the model loads, the status shows **CONNECTED** and you can start chatting.
 
 ## Alternative: download and flash manually
 
 If you prefer not to use the content repository flow:
 
-1. Download the latest `.img.xz` from [Releases](https://github.com/potato-os/core/releases)
+1. Download the latest `.img.xz` from [Releases](https://github.com/camote-os/core/releases)
 2. Open Raspberry Pi Imager → **Choose OS** → scroll to bottom → **Use custom** → select the downloaded file
 3. Follow steps 5–9 above
 
 Or flash with `dd` (macOS/Linux — replace `/dev/diskN` with your SD card):
 
 ```bash
-xz -dc potato-lite-*.img.xz | sudo dd of=/dev/rdiskN bs=4m
+xz -dc camote-lite-*.img.xz | sudo dd of=/dev/rdiskN bs=4m
 ```
 
 ## Troubleshooting
 
-**`potato.local` doesn't open:**
+**`camote.local` doesn't open:**
 - Make sure the Pi finished booting (give it 2–3 minutes on first start)
 - Check that the Pi and your browser are on the same network
-- Verify the hostname was set to `potato` during customisation
+- Verify the hostname was set to `camote` during customisation
 - Try the Pi's IP address directly if mDNS is not working on your network
-- If you have more than one Potato OS unit, they may be colliding on `potato.local` — give each a distinct hostname (see the Hostname note above)
+- If you have more than one Camote OS unit, they may be colliding on `camote.local` — give each a distinct hostname (see the Hostname note above)
 
 **Model download seems stuck:**
 - The first-boot download is ~1.8 GB — on a slow connection it can take a while
-- Check `http://potato.local` for the download progress bar
+- Check `http://camote.local` for the download progress bar
 - If it fails, the UI shows a retry option
 
 **Need to start over:**
@@ -160,4 +160,4 @@ xz -dc potato-lite-*.img.xz | sudo dd of=/dev/rdiskN bs=4m
 
 ## Updating
 
-Potato OS is currently reflash-only — there is no OTA or in-place upgrade path. To move to a newer version, reflash the card with the latest image from [Releases](https://github.com/potato-os/core/releases).
+Camote OS is currently reflash-only — there is no OTA or in-place upgrade path. To move to a newer version, reflash the card with the latest image from [Releases](https://github.com/camote-os/core/releases).

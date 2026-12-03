@@ -409,7 +409,7 @@ async def upload_model_endpoint(
             content={"uploaded": False, "reason": "orchestrator_disabled"},
         )
 
-    raw_filename = request.headers.get("x-potato-filename", "")
+    raw_filename = request.headers.get("x-camote-filename", "")
     try:
         filename = _main._safe_upload_filename(raw_filename)
     except ValueError as exc:

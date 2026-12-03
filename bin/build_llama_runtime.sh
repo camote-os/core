@@ -2,11 +2,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FAMILY="${POTATO_LLAMA_RUNTIME_FAMILY:-ik_llama}"
-OUTPUT_ROOT="${POTATO_LLAMA_RUNTIME_OUTPUT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary/runtimes}"
-JOBS="${POTATO_LLAMA_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
-CLEAN_BUILD="${POTATO_LLAMA_BUILD_CLEAN:-0}"
-FETCH_SOURCE="${POTATO_LLAMA_BUILD_FETCH:-0}"
+FAMILY="${CAMOTE_LLAMA_RUNTIME_FAMILY:-ik_llama}"
+OUTPUT_ROOT="${CAMOTE_LLAMA_RUNTIME_OUTPUT:-${REPO_ROOT}/references/old_reference_design/llama_cpp_binary/runtimes}"
+JOBS="${CAMOTE_LLAMA_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+CLEAN_BUILD="${CAMOTE_LLAMA_BUILD_CLEAN:-0}"
+FETCH_SOURCE="${CAMOTE_LLAMA_BUILD_FETCH:-0}"
 
 usage() {
   cat <<'EOF'
@@ -27,10 +27,10 @@ Source is expected in references/ik_llama.cpp or references/llama.cpp respective
 Use --fetch to auto-clone/pull from GitHub.
 
 Environment overrides:
-  POTATO_LLAMA_RUNTIME_FAMILY
-  POTATO_LLAMA_RUNTIME_OUTPUT
-  POTATO_LLAMA_BUILD_JOBS
-  POTATO_LLAMA_BUILD_CLEAN=1
+  CAMOTE_LLAMA_RUNTIME_FAMILY
+  CAMOTE_LLAMA_RUNTIME_OUTPUT
+  CAMOTE_LLAMA_BUILD_JOBS
+  CAMOTE_LLAMA_BUILD_CLEAN=1
 EOF
 }
 
@@ -131,12 +131,12 @@ if [ "${FAMILY}" = "both" ]; then
   [ "${CLEAN_BUILD}" = "1" ] && build_args+=(--clean)
   [ "${FETCH_SOURCE}" = "1" ] && build_args+=(--fetch)
   [ -n "${JOBS}" ] && build_args+=(--jobs "${JOBS}")
-  # Don't propagate POTATO_LLAMA_CPP_SOURCE into child invocations —
+  # Don't propagate CAMOTE_LLAMA_CPP_SOURCE into child invocations —
   # it's a single-family override that would wrongly apply to both.
   # Each child resolves its own default source dir.
-  POTATO_LLAMA_CPP_SOURCE='' "${BASH_SOURCE[0]}" --family ik_llama "${build_args[@]}"
+  CAMOTE_LLAMA_CPP_SOURCE='' "${BASH_SOURCE[0]}" --family ik_llama "${build_args[@]}"
   printf '\n'
-  POTATO_LLAMA_CPP_SOURCE='' "${BASH_SOURCE[0]}" --family llama_cpp "${build_args[@]}"
+  CAMOTE_LLAMA_CPP_SOURCE='' "${BASH_SOURCE[0]}" --family llama_cpp "${build_args[@]}"
   exit $?
 fi
 
@@ -147,11 +147,11 @@ require_cmd awk
 
 # Resolve source directory and repo URL based on family
 if [ "${FAMILY}" = "ik_llama" ]; then
-  SOURCE_DIR="${POTATO_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/ik_llama.cpp}"
+  SOURCE_DIR="${CAMOTE_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/ik_llama.cpp}"
   REPO_URL="https://github.com/ikawrakow/ik_llama.cpp"
   REPO_BRANCH="main"
 else
-  SOURCE_DIR="${POTATO_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/llama.cpp}"
+  SOURCE_DIR="${CAMOTE_LLAMA_CPP_SOURCE:-${REPO_ROOT}/references/llama.cpp}"
   REPO_URL="https://github.com/ggerganov/llama.cpp"
   REPO_BRANCH="master"
 fi
@@ -185,8 +185,8 @@ printf 'Detected hardware: %s\n' "${pi_model:-unknown}"
 # Auto-detect build profile from hardware, allow env override.
 # For llama_cpp, default to "universal" (GGML_CPU_ALL_VARIANTS) which produces
 # per-ISA backend .so files and works on both Pi 4 (armv8.0) and Pi 5 (armv8.2+dotprod).
-if [ -n "${POTATO_LLAMA_BUILD_PROFILE:-}" ]; then
-  BUILD_PROFILE="${POTATO_LLAMA_BUILD_PROFILE}"
+if [ -n "${CAMOTE_LLAMA_BUILD_PROFILE:-}" ]; then
+  BUILD_PROFILE="${CAMOTE_LLAMA_BUILD_PROFILE}"
 elif [ "${FAMILY}" = "llama_cpp" ]; then
   BUILD_PROFILE="universal"
 elif [ -n "${pi_model}" ] && [[ "${pi_model}" == *"Raspberry Pi 4"* ]]; then
@@ -196,7 +196,7 @@ else
 fi
 printf 'Build profile: %s\n' "${BUILD_PROFILE}"
 
-build_dir="/tmp/potato-llama-build-${FAMILY}"
+build_dir="/tmp/camote-llama-build-${FAMILY}"
 if [ "${CLEAN_BUILD}" = "1" ]; then
   rm -rf "${build_dir}"
 fi

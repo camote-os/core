@@ -4,10 +4,10 @@ set -euo pipefail
 MODEL_FILENAME="Qwen3.5-2B-Q4_K_M.gguf"
 MODEL_URL_DEFAULT="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf"
 MMPROJ_URL_F16_DEFAULT="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/mmproj-F16.gguf"
-# Output artifacts are named as potato-lite-<timestamp> and potato-full-<timestamp>.
+# Output artifacts are named as camote-lite-<timestamp> and camote-full-<timestamp>.
 
 info() {
-  printf '[potato-image] %s\n' "$*"
+  printf '[camote-image] %s\n' "$*"
 }
 
 die() {
@@ -40,14 +40,14 @@ if [ -f "${_common_repo_root}/bin/lib/runtime_release.sh" ]; then
   source "${_common_repo_root}/bin/lib/runtime_release.sh"
 fi
 
-# SHA256 via shared helper (potato_sha256 from build_helpers.sh), keep legacy name for callers
-sha256_file() { potato_sha256 "$1"; }
+# SHA256 via shared helper (camote_sha256 from build_helpers.sh), keep legacy name for callers
+sha256_file() { camote_sha256 "$1"; }
 
 resolve_llama_bundle_src() {
   local repo_root="$1"
-  local bundle_src="${POTATO_LLAMA_BUNDLE_SRC:-}"
-  local bundle_root="${POTATO_LLAMA_BUNDLE_ROOT:-${repo_root}/references/old_reference_design/llama_cpp_binary}"
-  local family="${POTATO_LLAMA_RUNTIME_FAMILY:-ik_llama}"
+  local bundle_src="${CAMOTE_LLAMA_BUNDLE_SRC:-}"
+  local bundle_root="${CAMOTE_LLAMA_BUNDLE_ROOT:-${repo_root}/references/old_reference_design/llama_cpp_binary}"
+  local family="${CAMOTE_LLAMA_RUNTIME_FAMILY:-ik_llama}"
 
   if [ -n "${bundle_src}" ]; then
     printf '%s\n' "${bundle_src}"
@@ -88,11 +88,11 @@ download_to_cache() {
 resolve_mmproj_file_for_full() {
   local cache_dir="$1"
   local repo_root="$2"
-  local mmproj_path="${POTATO_FULL_MMPROJ_PATH:-}"
-  local url_f16="${POTATO_MMPROJ_URL_F16:-${MMPROJ_URL_F16_DEFAULT}}"
+  local mmproj_path="${CAMOTE_FULL_MMPROJ_PATH:-}"
+  local url_f16="${CAMOTE_MMPROJ_URL_F16:-${MMPROJ_URL_F16_DEFAULT}}"
 
   if [ -n "${mmproj_path}" ]; then
-    [ -f "${mmproj_path}" ] || die "POTATO_FULL_MMPROJ_PATH file not found: ${mmproj_path}"
+    [ -f "${mmproj_path}" ] || die "CAMOTE_FULL_MMPROJ_PATH file not found: ${mmproj_path}"
     printf '%s\n' "${mmproj_path}"
     return
   fi
@@ -156,46 +156,46 @@ build_stage_payload() {
   local variant="$3"
   local cache_dir="$4"
 
-  local files_root="${stage_path}/00-potato/files"
-  local potato_root="${files_root}/opt/potato"
-  local bundle_root="${POTATO_LLAMA_BUNDLE_ROOT:-${repo_root}/references/old_reference_design/llama_cpp_binary}"
-  mkdir -p "${potato_root}/core" "${potato_root}/bin" "${potato_root}/apps" "${potato_root}/data" "${potato_root}/systemd" "${potato_root}/nginx" "${potato_root}/models" "${potato_root}/state" "${potato_root}/config" "${potato_root}/llama" "${potato_root}/runtimes"
+  local files_root="${stage_path}/00-camote/files"
+  local camote_root="${files_root}/opt/camote"
+  local bundle_root="${CAMOTE_LLAMA_BUNDLE_ROOT:-${repo_root}/references/old_reference_design/llama_cpp_binary}"
+  mkdir -p "${camote_root}/core" "${camote_root}/bin" "${camote_root}/apps" "${camote_root}/data" "${camote_root}/systemd" "${camote_root}/nginx" "${camote_root}/models" "${camote_root}/state" "${camote_root}/config" "${camote_root}/llama" "${camote_root}/runtimes"
   # Git does not preserve directory modes, and local umask can make files/opt too restrictive.
   # Normalize stage payload directories so the flashed image keeps /opt traversable by service users.
-  chmod 0755 "${files_root}/opt" "${potato_root}" "${potato_root}/core" "${potato_root}/bin" "${potato_root}/apps" "${potato_root}/data" "${potato_root}/systemd" "${potato_root}/nginx" "${potato_root}/models" "${potato_root}/state" "${potato_root}/config" "${potato_root}/llama" "${potato_root}/runtimes"
+  chmod 0755 "${files_root}/opt" "${camote_root}" "${camote_root}/core" "${camote_root}/bin" "${camote_root}/apps" "${camote_root}/data" "${camote_root}/systemd" "${camote_root}/nginx" "${camote_root}/models" "${camote_root}/state" "${camote_root}/config" "${camote_root}/llama" "${camote_root}/runtimes"
 
-  rsync -a "${repo_root}/core/" "${potato_root}/core/"
-  rsync -a "${repo_root}/bin/" "${potato_root}/bin/"
+  rsync -a "${repo_root}/core/" "${camote_root}/core/"
+  rsync -a "${repo_root}/bin/" "${camote_root}/bin/"
   # Deploy selected apps (default: chat only).
   # Chat is always included — /v1/chat/completions is a platform endpoint.
-  local _img_apps="${POTATO_IMAGE_APPS:-chat}"
+  local _img_apps="${CAMOTE_IMAGE_APPS:-chat}"
   IFS=',' read -ra _sel_apps <<< "${_img_apps}"
   local _has_chat=false
   for _a in "${_sel_apps[@]}"; do [ "$_a" = "chat" ] && _has_chat=true; done
   if [ "$_has_chat" = "false" ]; then _sel_apps+=("chat"); fi
   for _app_name in "${_sel_apps[@]}"; do
     if [ -d "${repo_root}/apps/${_app_name}" ]; then
-      mkdir -p "${potato_root}/apps/${_app_name}"
-      rsync -a "${repo_root}/apps/${_app_name}/" "${potato_root}/apps/${_app_name}/"
+      mkdir -p "${camote_root}/apps/${_app_name}"
+      rsync -a "${repo_root}/apps/${_app_name}/" "${camote_root}/apps/${_app_name}/"
     fi
   done
-  rsync -a "${repo_root}/systemd/" "${potato_root}/systemd/"
-  rsync -a "${repo_root}/nginx/" "${potato_root}/nginx/"
-  install -m 0644 "${repo_root}/requirements.txt" "${potato_root}/core/requirements.txt"
+  rsync -a "${repo_root}/systemd/" "${camote_root}/systemd/"
+  rsync -a "${repo_root}/nginx/" "${camote_root}/nginx/"
+  install -m 0644 "${repo_root}/requirements.txt" "${camote_root}/core/requirements.txt"
 
   for _notice_file in LICENSE THIRD_PARTY_NOTICES.md; do
     if [ -f "${repo_root}/${_notice_file}" ]; then
-      install -m 0644 "${repo_root}/${_notice_file}" "${potato_root}/${_notice_file}"
+      install -m 0644 "${repo_root}/${_notice_file}" "${camote_root}/${_notice_file}"
     fi
   done
 
   local bundle_src
   bundle_src="$(resolve_llama_bundle_src "${repo_root}")"
   if [ -z "${bundle_src}" ] || [ ! -x "${bundle_src}/bin/llama-server" ] || [ ! -d "${bundle_src}/lib" ]; then
-    die "llama runtime bundle missing. Set POTATO_LLAMA_BUNDLE_SRC or place llama_server_bundle_* under references/old_reference_design/llama_cpp_binary"
+    die "llama runtime bundle missing. Set CAMOTE_LLAMA_BUNDLE_SRC or place llama_server_bundle_* under references/old_reference_design/llama_cpp_binary"
   fi
-  rsync -a --delete "${bundle_src}/" "${potato_root}/llama/"
-  chmod +x "${potato_root}/llama/bin/llama-server"
+  rsync -a --delete "${bundle_src}/" "${camote_root}/llama/"
+  chmod +x "${camote_root}/llama/bin/llama-server"
 
   # Populate runtime slots from explicit runtimes/ dirs first, then legacy bundles
   local runtimes_src="${bundle_root}/runtimes"
@@ -203,8 +203,8 @@ build_stage_payload() {
   for slot_name in ik_llama llama_cpp; do
     slot_src="${runtimes_src}/${slot_name}"
     if [ -d "${slot_src}" ] && [ -x "${slot_src}/bin/llama-server" ]; then
-      rsync -a --delete "${slot_src}/" "${potato_root}/runtimes/${slot_name}/"
-      chmod +x "${potato_root}/runtimes/${slot_name}/bin/llama-server"
+      rsync -a --delete "${slot_src}/" "${camote_root}/runtimes/${slot_name}/"
+      chmod +x "${camote_root}/runtimes/${slot_name}/bin/llama-server"
     fi
   done
 
@@ -221,17 +221,17 @@ build_stage_payload() {
       else
         slot_name="llama_cpp"
       fi
-      if [ ! -d "${potato_root}/runtimes/${slot_name}/bin" ]; then
-        mkdir -p "${potato_root}/runtimes/${slot_name}"
-        rsync -a --delete "${legacy_dir}/" "${potato_root}/runtimes/${slot_name}/"
-        chmod +x "${potato_root}/runtimes/${slot_name}/bin/llama-server"
+      if [ ! -d "${camote_root}/runtimes/${slot_name}/bin" ]; then
+        mkdir -p "${camote_root}/runtimes/${slot_name}"
+        rsync -a --delete "${legacy_dir}/" "${camote_root}/runtimes/${slot_name}/"
+        chmod +x "${camote_root}/runtimes/${slot_name}/bin/llama-server"
       fi
     done < <(find "${bundle_root}" -mindepth 1 -maxdepth 1 -type d -name 'llama_server_bundle_*' 2>/dev/null | sort)
   fi
 
   if [ "${variant}" = "full" ]; then
-    local model_path="${POTATO_FULL_MODEL_PATH:-}"
-    local model_url="${POTATO_MODEL_URL:-${MODEL_URL_DEFAULT}}"
+    local model_path="${CAMOTE_FULL_MODEL_PATH:-}"
+    local model_url="${CAMOTE_MODEL_URL:-${MODEL_URL_DEFAULT}}"
     if [ -z "${model_path}" ]; then
       local local_model_path="${repo_root}/models/${MODEL_FILENAME}"
       if [ -f "${local_model_path}" ] && [ -s "${local_model_path}" ]; then
@@ -242,20 +242,20 @@ build_stage_payload() {
       fi
     fi
     [ -f "${model_path}" ] || die "Full image model not found: ${model_path}"
-    cp -f "${model_path}" "${potato_root}/models/${MODEL_FILENAME}"
+    cp -f "${model_path}" "${camote_root}/models/${MODEL_FILENAME}"
 
     local mmproj_path
     mmproj_path="$(resolve_mmproj_file_for_full "${cache_dir}" "${repo_root}")"
     [ -f "${mmproj_path}" ] || die "Full image mmproj not found: ${mmproj_path}"
-    cp -f "${mmproj_path}" "${potato_root}/models/$(basename "${mmproj_path}")"
+    cp -f "${mmproj_path}" "${camote_root}/models/$(basename "${mmproj_path}")"
   fi
 }
 
 copy_stage_template() {
   local repo_root="$1"
   local work_dir="$2"
-  local stage_path="${work_dir}/stage-potato"
-  rsync -a --delete "${repo_root}/image/stage-potato/" "${stage_path}/"
+  local stage_path="${work_dir}/stage-camote"
+  rsync -a --delete "${repo_root}/image/stage-camote/" "${stage_path}/"
   printf '%s\n' "${stage_path}"
 }
 
@@ -264,7 +264,7 @@ run_build() {
   shift || true
 
   [ "${variant}" = "lite" ] || [ "${variant}" = "full" ] || die "Unknown variant: ${variant}"
-  [ "$#" -eq 0 ] || die "This script does not accept positional arguments. Configure via POTATO_* env vars."
+  [ "$#" -eq 0 ] || die "This script does not accept positional arguments. Configure via CAMOTE_* env vars."
 
   require_cmd bash
   require_cmd rsync
@@ -275,27 +275,27 @@ run_build() {
   local repo_root
   repo_root="$(resolve_repo_root)"
 
-  local pigen_dir="${POTATO_PI_GEN_DIR:-}"
+  local pigen_dir="${CAMOTE_PI_GEN_DIR:-}"
   if [ -z "${pigen_dir}" ]; then
-    die "POTATO_PI_GEN_DIR must point to a preinstalled pi-gen checkout"
+    die "CAMOTE_PI_GEN_DIR must point to a preinstalled pi-gen checkout"
   fi
-  [ -d "${pigen_dir}" ] || die "POTATO_PI_GEN_DIR does not exist: ${pigen_dir}"
+  [ -d "${pigen_dir}" ] || die "CAMOTE_PI_GEN_DIR does not exist: ${pigen_dir}"
   [ -x "${pigen_dir}/build.sh" ] || die "pi-gen build.sh missing/executable bit not set in: ${pigen_dir}"
 
-  local output_dir="${POTATO_IMAGE_OUTPUT_DIR:-${repo_root}/output/images}"
-  local build_root="${POTATO_IMAGE_BUILD_ROOT:-${repo_root}/.cache/potato-image-build}"
-  local cache_dir="${POTATO_IMAGE_CACHE_DIR:-${repo_root}/.cache/potato-image-cache}"
-  local dry_run="${POTATO_IMAGE_DRY_RUN:-0}"
-  local use_docker="${POTATO_PI_GEN_USE_DOCKER:-0}"
-  local hostname="${POTATO_HOSTNAME:-potato}"
-  local ssh_user="${POTATO_SSH_USER:-pi}"
-  local ssh_password="${POTATO_SSH_PASSWORD:-raspberry}"
+  local output_dir="${CAMOTE_IMAGE_OUTPUT_DIR:-${repo_root}/output/images}"
+  local build_root="${CAMOTE_IMAGE_BUILD_ROOT:-${repo_root}/.cache/camote-image-build}"
+  local cache_dir="${CAMOTE_IMAGE_CACHE_DIR:-${repo_root}/.cache/camote-image-cache}"
+  local dry_run="${CAMOTE_IMAGE_DRY_RUN:-0}"
+  local use_docker="${CAMOTE_PI_GEN_USE_DOCKER:-0}"
+  local hostname="${CAMOTE_HOSTNAME:-camote}"
+  local ssh_user="${CAMOTE_SSH_USER:-pi}"
+  local ssh_password="${CAMOTE_SSH_PASSWORD:-raspberry}"
 
   mkdir -p "${output_dir}" "${build_root}" "${cache_dir}"
 
   local timestamp image_name includes_model
   timestamp="$(date +%Y%m%d-%H%M%S)"
-  image_name="potato-${variant}-${timestamp}"
+  image_name="camote-${variant}-${timestamp}"
   includes_model=false
   if [ "${variant}" = "full" ]; then
     includes_model=true
@@ -306,19 +306,19 @@ run_build() {
   trap 'rm -rf "${work_dir:-}"' EXIT
 
   local stage_name stage_path
-  stage_name="stage-potato-${variant}-${timestamp}"
+  stage_name="stage-camote-${variant}-${timestamp}"
   stage_path="${pigen_dir}/${stage_name}"
   rm -rf "${stage_path}"
   mkdir -p "${stage_path}"
-  rsync -a --delete "${repo_root}/image/stage-potato/" "${stage_path}/"
+  rsync -a --delete "${repo_root}/image/stage-camote/" "${stage_path}/"
   build_stage_payload "${repo_root}" "${stage_path}" "${variant}" "${cache_dir}"
 
   local config_path="${work_dir}/pigen.config"
   write_pigen_config "${config_path}" "${stage_name}" "${image_name}" "${hostname}" "${ssh_user}" "${ssh_password}"
 
-  write_manifest "${output_dir}/potato-${variant}-build-info.json" "${variant}" "${image_name}" "${hostname}" "${ssh_user}" "${includes_model}"
-  printf '%s\n' "${stage_path}" > "${output_dir}/potato-${variant}-stage-path.txt"
-  cp -f "${config_path}" "${output_dir}/potato-${variant}-config.txt"
+  write_manifest "${output_dir}/camote-${variant}-build-info.json" "${variant}" "${image_name}" "${hostname}" "${ssh_user}" "${includes_model}"
+  printf '%s\n' "${stage_path}" > "${output_dir}/camote-${variant}-stage-path.txt"
+  cp -f "${config_path}" "${output_dir}/camote-${variant}-config.txt"
 
   if [ "${dry_run}" = "1" ]; then
     info "Dry run complete for ${variant} (stage prepared, no pi-gen build started)"
@@ -333,7 +333,7 @@ run_build() {
   if [ "${use_docker}" = "1" ]; then
     [ -x "${pigen_dir}/build-docker.sh" ] || die "pi-gen build-docker.sh missing in ${pigen_dir}"
     local config_backup=""
-    local container_name="potato-pigen-${variant}"
+    local container_name="camote-pigen-${variant}"
     if [ -f "${pigen_dir}/config" ]; then
       config_backup="${work_dir}/config.backup"
       cp -f "${pigen_dir}/config" "${config_backup}"
@@ -357,7 +357,7 @@ run_build() {
         sudo env "PATH=${PATH}" "${pigen_dir}/build.sh" -c "${config_path}"
         ;;
       *)
-        die "Non-Linux host detected. Re-run with POTATO_PI_GEN_USE_DOCKER=1 (or use image/build-all.sh)."
+        die "Non-Linux host detected. Re-run with CAMOTE_PI_GEN_USE_DOCKER=1 (or use image/build-all.sh)."
         ;;
     esac
   fi
@@ -373,11 +373,11 @@ run_build() {
   local ext out_image
   ext="${built_artifact##*.}"
   if [ "${ext}" = "xz" ]; then
-    out_image="${output_dir}/potato-${variant}-${timestamp}.img.xz"
+    out_image="${output_dir}/camote-${variant}-${timestamp}.img.xz"
   elif [ "${ext}" = "img" ]; then
-    out_image="${output_dir}/potato-${variant}-${timestamp}.img"
+    out_image="${output_dir}/camote-${variant}-${timestamp}.img"
   else
-    out_image="${output_dir}/potato-${variant}-${timestamp}.${ext}"
+    out_image="${output_dir}/camote-${variant}-${timestamp}.${ext}"
   fi
 
   cp -f "${built_artifact}" "${out_image}"
@@ -385,13 +385,13 @@ run_build() {
   case "${out_image}" in
     *.img|*.img.xz)
       info "Generating Raspberry Pi Imager manifest (this may take a minute for xz decompression)..."
-      rm -f "${output_dir}/potato-${variant}.rpi-imager-manifest"
-      cp -f "${repo_root}/bin/assets/${POTATO_ICON_FILENAME}" "${output_dir}/${POTATO_ICON_FILENAME}"
+      rm -f "${output_dir}/camote-${variant}.rpi-imager-manifest"
+      cp -f "${repo_root}/bin/assets/${CAMOTE_ICON_FILENAME}" "${output_dir}/${CAMOTE_ICON_FILENAME}"
       local _app_ver
       _app_ver="$(python3 -c "import sys; sys.path.insert(0,'${repo_root}'); from app.__version__ import __version__; print(__version__)" 2>/dev/null || true)"
-      generate_potato_manifest "${out_image}" "${output_dir}/potato-${variant}.rpi-imager-manifest" "${output_dir}/${POTATO_ICON_FILENAME}" "${variant}" "${_app_ver:+v${_app_ver}}" \
+      generate_camote_manifest "${out_image}" "${output_dir}/camote-${variant}.rpi-imager-manifest" "${output_dir}/${CAMOTE_ICON_FILENAME}" "${variant}" "${_app_ver:+v${_app_ver}}" \
         || die "Manifest generation failed for ${out_image}"
-      info "Manifest generated: ${output_dir}/potato-${variant}.rpi-imager-manifest"
+      info "Manifest generated: ${output_dir}/camote-${variant}.rpi-imager-manifest"
       ;;
     *)
       info "Skipping Raspberry Pi Imager manifest generation for unsupported artifact type: ${out_image}"

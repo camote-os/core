@@ -114,7 +114,7 @@ async def update_start(
         target_version = state.get("latest_version", "unknown")
         new_task = asyncio.create_task(
             run_update(request.app, runtime_cfg, tarball_url, target_version),
-            name="potato-update",
+            name="camote-update",
         )
 
         def _clear_task(finished: asyncio.Task) -> None:  # type: ignore[type-arg]

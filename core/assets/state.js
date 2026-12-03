@@ -86,20 +86,20 @@ export const defaultSettings = {
   system_prompt: "",
 };
 
-export const settingsKey = "potato_settings_v2";
-export const PREFILL_METRICS_KEY = "potato_prefill_metrics_v1";
+export const settingsKey = "camote_settings_v2";
+export const PREFILL_METRICS_KEY = "camote_prefill_metrics_v1";
 export const PREFILL_PROGRESS_CAP = 99;
 export const PREFILL_PROGRESS_TAIL_START = 89;
 export const PREFILL_PROGRESS_FLOOR = 6;
 export const PREFILL_TICK_MS = 180;
 export const PREFILL_FINISH_DURATION_MS = Math.max(
   120,
-  Number(window.__POTATO_PREFILL_FINISH_DURATION_MS__ || 1000),
+  Number(window.__CAMOTE_PREFILL_FINISH_DURATION_MS__ || 1000),
 );
 export const PREFILL_FINISH_TICK_MS = 40;
 export const PREFILL_FINISH_HOLD_MS = Math.max(
   80,
-  Number(window.__POTATO_PREFILL_FINISH_HOLD_MS__ || 220),
+  Number(window.__CAMOTE_PREFILL_FINISH_HOLD_MS__ || 220),
 );
 export const STATUS_CHIP_MIN_VISIBLE_MS = 260;
 export const STATUS_POLL_TIMEOUT_MS = 3500;
@@ -108,17 +108,17 @@ export const RUNTIME_RECONNECT_TIMEOUT_MS = 2500;
 export const RUNTIME_RECONNECT_MAX_ATTEMPTS = 75;
 export const IMAGE_CANCEL_RECOVERY_DELAY_MS = Math.max(
   200,
-  Number(window.__POTATO_CANCEL_RECOVERY_DELAY_MS__ || 8000),
+  Number(window.__CAMOTE_CANCEL_RECOVERY_DELAY_MS__ || 8000),
 );
 export const IMAGE_CANCEL_RESTART_DELAY_MS = Math.max(
   2000,
-  Number(window.__POTATO_CANCEL_RESTART_DELAY_MS__ || 45000),
+  Number(window.__CAMOTE_CANCEL_RESTART_DELAY_MS__ || 45000),
 );
-export const CHANGELOG_SEEN_KEY = "potato_changelog_seen_v";
-export const SESSIONS_DB_NAME = "potato_sessions";
+export const CHANGELOG_SEEN_KEY = "camote_changelog_seen_v";
+export const SESSIONS_DB_NAME = "camote_sessions";
 export const SESSIONS_DB_VERSION = 1;
 export const SESSIONS_STORE = "sessions";
-export const ACTIVE_SESSION_KEY = "potato_active_session_id";
+export const ACTIVE_SESSION_KEY = "camote_active_session_id";
 export const SESSION_TITLE_MAX_LENGTH = 40;
 export const SESSION_LIST_MAX_VISIBLE = 50;
 export const IMAGE_SAFE_MAX_BYTES = 140 * 1024;

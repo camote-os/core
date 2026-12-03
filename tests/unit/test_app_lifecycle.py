@@ -133,8 +133,8 @@ def test_app_lifespan_runs_startup_and_shutdown_hooks(
             "collect_system_metrics_snapshot",
         ]
         assert [task.name for task in created_tasks] == [
-            "potato-system-metrics",
-            "potato-orchestrator",
+            "camote-system-metrics",
+            "camote-orchestrator",
         ]
 
     assert all(task.cancel_called for task in created_tasks)

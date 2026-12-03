@@ -25,9 +25,9 @@ except ModuleNotFoundError:
     from __version__ import __version__  # type: ignore[no-redef]
     from runtime_state import RuntimeConfig, _atomic_write_json, read_download_progress  # type: ignore[no-redef]
 
-logger = logging.getLogger("potato")
+logger = logging.getLogger("camote")
 
-GITHUB_RELEASES_LATEST_URL = "https://api.github.com/repos/potato-os/core/releases/latest"
+GITHUB_RELEASES_LATEST_URL = "https://api.github.com/repos/camote-os/core/releases/latest"
 GITHUB_CHECK_TIMEOUT_SECONDS = 10
 
 
@@ -242,7 +242,7 @@ async def check_for_update(runtime: RuntimeConfig) -> dict[str, Any]:
                 # Find tarball asset.
                 for asset in data.get("assets") or []:
                     name = str(asset.get("name") or "")
-                    if name.startswith("potato-os-") and name.endswith(".tar.gz"):
+                    if name.startswith("camote-os-") and name.endswith(".tar.gz"):
                         result["tarball_url"] = asset.get("browser_download_url")
                         break
 
@@ -415,7 +415,7 @@ def _find_update_root(extracted_dir: Path) -> Path:
     """Find the root of extracted update content.
 
     Handles both flat layout (app/ directly in extracted_dir) and
-    single-subdir layout (potato-os-0.5.0/app/ inside extracted_dir).
+    single-subdir layout (camote-os-0.5.0/app/ inside extracted_dir).
     """
     if (extracted_dir / "core").is_dir():
         return extracted_dir
@@ -449,7 +449,7 @@ def _repair_ownership(base_dir: Path) -> bool:
         if not target.exists():
             continue
         result = subprocess.run(
-            ["sudo", "-n", "chown", "-R", "potato:potato", str(target)],
+            ["sudo", "-n", "chown", "-R", "camote:camote", str(target)],
             capture_output=True,
         )
         if result.returncode != 0:
@@ -475,7 +475,7 @@ def _ensure_target_writable(runtime: RuntimeConfig) -> None:
         raise PermissionError(
             f"Ownership drift prevents OTA apply ({len(bad)} non-writable paths "
             f"under {runtime.base_dir}). "
-            f"Fix with: sudo chown -R potato:potato {runtime.base_dir}"
+            f"Fix with: sudo chown -R camote:camote {runtime.base_dir}"
         )
 
 
@@ -669,7 +669,7 @@ async def provision_litert_runtime(runtime: RuntimeConfig) -> dict[str, Any]:
 
 
 async def signal_service_restart(runtime: RuntimeConfig) -> None:
-    """Restart the potato service via the configured reset service.
+    """Restart the camote service via the configured reset service.
 
     Uses the same sudoers-allowed command as start_runtime_reset():
     sudo -n systemctl start --no-block <reset-service>

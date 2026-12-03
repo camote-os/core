@@ -6,17 +6,17 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${REPO_ROOT}/bin/lib/branding.sh"
 # shellcheck source=lib/build_helpers.sh
 source "${REPO_ROOT}/bin/lib/build_helpers.sh"
-OUTPUT_DIR="${POTATO_IMAGE_OUTPUT_DIR:-${REPO_ROOT}/output/images}"
+OUTPUT_DIR="${CAMOTE_IMAGE_OUTPUT_DIR:-${REPO_ROOT}/output/images}"
 VARIANT="lite"
 NO_UPDATE_PI_GEN=1
 SETUP_DOCKER=0
 CLEAN_PIGEN_WORK=1
 POST_CLEANUP=0
-CLEAN_ARTIFACTS_MODE="${POTATO_CLEAN_ARTIFACTS:-ask}"
+CLEAN_ARTIFACTS_MODE="${CAMOTE_CLEAN_ARTIFACTS:-ask}"
 
 usage() {
   cat <<'EOF'
-Build a local Potato image and package artifacts for manual flashing.
+Build a local Camote image and package artifacts for manual flashing.
 
 Usage:
   ./bin/build_local_image.sh [options]
@@ -66,11 +66,11 @@ maybe_clean_output_artifacts() {
 
   case "${CLEAN_ARTIFACTS_MODE}" in
     yes)
-      echo "[potato-local-build] Removing previous artifacts in ${OUTPUT_DIR}"
+      echo "[camote-local-build] Removing previous artifacts in ${OUTPUT_DIR}"
       purge_output_artifacts
       ;;
     no)
-      echo "[potato-local-build] Keeping existing artifacts in ${OUTPUT_DIR}"
+      echo "[camote-local-build] Keeping existing artifacts in ${OUTPUT_DIR}"
       ;;
     ask)
       if [ -t 0 ]; then
@@ -79,15 +79,15 @@ maybe_clean_output_artifacts() {
         case "${reply}" in
           y|Y|yes|YES)
             purge_output_artifacts
-            echo "[potato-local-build] Removed previous artifacts."
+            echo "[camote-local-build] Removed previous artifacts."
             ;;
           *)
-            echo "[potato-local-build] Keeping existing artifacts."
+            echo "[camote-local-build] Keeping existing artifacts."
             ;;
         esac
       else
-        echo "[potato-local-build] Non-interactive shell; keeping existing artifacts in ${OUTPUT_DIR}."
-        echo "[potato-local-build] Use --clean-artifacts yes to purge automatically."
+        echo "[camote-local-build] Non-interactive shell; keeping existing artifacts in ${OUTPUT_DIR}."
+        echo "[camote-local-build] Use --clean-artifacts yes to purge automatically."
       fi
       ;;
     *)
@@ -96,8 +96,8 @@ maybe_clean_output_artifacts() {
   esac
 }
 
-# SHA256 via shared helper (potato_sha256 from build_helpers.sh)
-sha256_line() { potato_sha256 "$1"; }
+# SHA256 via shared helper (camote_sha256 from build_helpers.sh)
+sha256_line() { camote_sha256 "$1"; }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -182,7 +182,7 @@ if [ "${SETUP_DOCKER}" = "1" ]; then
   build_cmd+=("--setup-docker")
 fi
 
-echo "[potato-local-build] Running: ${build_cmd[*]}"
+echo "[camote-local-build] Running: ${build_cmd[*]}"
 /usr/bin/time -p "${build_cmd[@]}" 2>&1 | tee "${build_log}"
 
 copy_if_exists() {
@@ -193,7 +193,7 @@ copy_if_exists() {
 
 find_latest_image() {
   local target_variant="$1"
-  ls -t "${OUTPUT_DIR}/potato-${target_variant}-"*.img.xz "${OUTPUT_DIR}/potato-${target_variant}-"*.img 2>/dev/null | head -n 1 || true
+  ls -t "${OUTPUT_DIR}/camote-${target_variant}-"*.img.xz "${OUTPUT_DIR}/camote-${target_variant}-"*.img 2>/dev/null | head -n 1 || true
 }
 
 write_bundle_metadata() {
@@ -206,7 +206,7 @@ write_bundle_metadata() {
 
   cat > "${bundle_dir}/METADATA.json" <<EOF
 {
-  "bundle_type": "potato-local-test",
+  "bundle_type": "camote-local-test",
   "variant": "${target_variant}",
   "generated_at": "${timestamp}",
   "image_file": "${image_name}",
@@ -236,21 +236,21 @@ collect_variant_bundle() {
   if [ -f "${bundle_dir}/SHA256SUMS" ]; then
     mv -f "${bundle_dir}/SHA256SUMS" "${bundle_dir}/SHA256SUMS.source"
   fi
-  copy_if_exists "${OUTPUT_DIR}/potato-${target_variant}-build-info.json" "${bundle_dir}"
-  copy_if_exists "${OUTPUT_DIR}/potato-${target_variant}-config.txt" "${bundle_dir}"
-  copy_if_exists "${OUTPUT_DIR}/potato-${target_variant}-stage-path.txt" "${bundle_dir}"
+  copy_if_exists "${OUTPUT_DIR}/camote-${target_variant}-build-info.json" "${bundle_dir}"
+  copy_if_exists "${OUTPUT_DIR}/camote-${target_variant}-config.txt" "${bundle_dir}"
+  copy_if_exists "${OUTPUT_DIR}/camote-${target_variant}-stage-path.txt" "${bundle_dir}"
   copy_if_exists "${build_log}" "${bundle_dir}"
 
   local actual_sha
   actual_sha="$(sha256_line "${image_path}" | awk '{print $1}')"
   printf '%s  %s\n' "${actual_sha}" "${image_name}" > "${bundle_dir}/SHA256SUMS"
 
-  local imager_manifest="${bundle_dir}/potato-${target_variant}.rpi-imager-manifest"
-  cp -f "${REPO_ROOT}/bin/assets/${POTATO_ICON_FILENAME}" "${bundle_dir}/${POTATO_ICON_FILENAME}"
+  local imager_manifest="${bundle_dir}/camote-${target_variant}.rpi-imager-manifest"
+  cp -f "${REPO_ROOT}/bin/assets/${CAMOTE_ICON_FILENAME}" "${bundle_dir}/${CAMOTE_ICON_FILENAME}"
   local app_version
   app_version="$(python3 -c "import sys; sys.path.insert(0,'${REPO_ROOT}'); from core.__version__ import __version__; print(__version__)")"
-  echo "[potato-local-build] Generating Raspberry Pi Imager manifest (this may take a minute)..."
-  generate_potato_manifest "${bundle_dir}/${image_name}" "${imager_manifest}" "${bundle_dir}/${POTATO_ICON_FILENAME}" "${target_variant}" "v${app_version}" \
+  echo "[camote-local-build] Generating Raspberry Pi Imager manifest (this may take a minute)..."
+  generate_camote_manifest "${bundle_dir}/${image_name}" "${imager_manifest}" "${bundle_dir}/${CAMOTE_ICON_FILENAME}" "${target_variant}" "v${app_version}" \
     || die "Manifest generation failed for ${bundle_dir}/${image_name}"
 
   local image_size_bytes
@@ -258,7 +258,7 @@ collect_variant_bundle() {
   write_bundle_metadata "${bundle_dir}" "${target_variant}" "${image_name}" "${actual_sha}" "${image_size_bytes}" "$(basename "${build_log}")"
 
   cat > "${bundle_dir}/README-local-test.txt" <<EOF
-Potato local test bundle (${target_variant}) generated at ${timestamp}.
+Camote local test bundle (${target_variant}) generated at ${timestamp}.
 
 Image:
   ${image_name}
@@ -267,18 +267,18 @@ Checksum (local):
   ${actual_sha}  ${image_name}
 
 Supporting metadata copied (if present):
-  - potato-${target_variant}.rpi-imager-manifest  (use this in Raspberry Pi Imager Content Repository)
+  - camote-${target_variant}.rpi-imager-manifest  (use this in Raspberry Pi Imager Content Repository)
   - SHA256SUMS
   - SHA256SUMS.source
   - METADATA.json
-  - potato-${target_variant}-build-info.json
-  - potato-${target_variant}-config.txt
-  - potato-${target_variant}-stage-path.txt
+  - camote-${target_variant}-build-info.json
+  - camote-${target_variant}-config.txt
+  - camote-${target_variant}-stage-path.txt
   - $(basename "${build_log}")
 EOF
 
   cat > "${bundle_dir}/README.md" <<EOF
-# Potato OS Pi Image Bundle (${target_variant})
+# Camote OS Pi Image Bundle (${target_variant})
 
 Generated at: ${timestamp}
 
@@ -286,21 +286,21 @@ Generated at: ${timestamp}
 1. Open Raspberry Pi Imager.
 2. Go to \`App Options -> Content Repository\`.
 3. Choose \`Use custom file\`.
-4. Select: \`potato-${target_variant}.rpi-imager-manifest\`.
+4. Select: \`camote-${target_variant}.rpi-imager-manifest\`.
 5. Click \`Apply & Restart\`.
-6. Select **${POTATO_PROJECT_NAME}** and flash.
+6. Select **${CAMOTE_PROJECT_NAME}** and flash.
 
 ## Important
-- This bundle supports ${POTATO_DEVICE_LABEL}.
-- Do not use \`METADATA.json\` or \`potato-${target_variant}-build-info.json\` in Imager.
+- This bundle supports ${CAMOTE_DEVICE_LABEL}.
+- Do not use \`METADATA.json\` or \`camote-${target_variant}-build-info.json\` in Imager.
 
 ## Files
 - Image: \`${image_name}\`
-- Manifest: \`potato-${target_variant}.rpi-imager-manifest\`
+- Manifest: \`camote-${target_variant}.rpi-imager-manifest\`
 - Checksum: \`SHA256SUMS\`
 EOF
 
-  echo "[potato-local-build] Bundle ready: ${bundle_dir}"
+  echo "[camote-local-build] Bundle ready: ${bundle_dir}"
 }
 
 if [ "${VARIANT}" = "both" ]; then
@@ -311,11 +311,11 @@ else
 fi
 
 if [ "${POST_CLEANUP}" = "1" ] && has_cmd docker; then
-  echo "[potato-local-build] Pruning stale Docker artifacts..."
+  echo "[camote-local-build] Pruning stale Docker artifacts..."
   docker image prune --force --filter "until=24h" 2>/dev/null || true
   docker builder prune --force --filter "until=24h" 2>/dev/null || true
   docker volume prune --force 2>/dev/null || true
-  echo "[potato-local-build] Docker post-cleanup complete."
+  echo "[camote-local-build] Docker post-cleanup complete."
 fi
 
-echo "[potato-local-build] Done."
+echo "[camote-local-build] Done."

@@ -2,11 +2,11 @@
 # Shared helpers for downloading runtime binaries from GitHub Releases.
 # Sourced by install_dev.sh, prepare_imager_bundle.sh, and image/lib/common.sh.
 
-POTATO_GITHUB_REPO="${POTATO_GITHUB_REPO:-potato-os/core}"
+CAMOTE_GITHUB_REPO="${CAMOTE_GITHUB_REPO:-camote-os/core}"
 
 resolve_latest_runtime_release_url() {
   local family="$1"
-  local repo="${POTATO_GITHUB_REPO}"
+  local repo="${CAMOTE_GITHUB_REPO}"
 
   # Prefer gh CLI if available (handles auth, private repos)
   if command -v gh >/dev/null 2>&1; then
@@ -45,7 +45,7 @@ download_and_extract_runtime() {
   local url="$1"
   local target_dir="$2"
   local tmp_tarball
-  tmp_tarball="$(mktemp /tmp/potato-runtime-XXXXXX.tar.gz)"
+  tmp_tarball="$(mktemp /tmp/camote-runtime-XXXXXX.tar.gz)"
 
   printf 'Downloading runtime from %s\n' "${url}"
   if ! curl -L --fail --silent --show-error --output "${tmp_tarball}" "${url}"; then
@@ -71,8 +71,8 @@ try_resolve_runtime_from_release() {
   local family="$1"
   local target_dir="$2"
 
-  local release_url="${POTATO_LLAMA_RELEASE_URL:-}"
-  if [ -z "${release_url}" ] && [ "${POTATO_LLAMA_RELEASE_AUTO:-0}" = "1" ]; then
+  local release_url="${CAMOTE_LLAMA_RELEASE_URL:-}"
+  if [ -z "${release_url}" ] && [ "${CAMOTE_LLAMA_RELEASE_AUTO:-0}" = "1" ]; then
     release_url="$(resolve_latest_runtime_release_url "${family}" || true)"
   fi
 

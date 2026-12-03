@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 from fastapi import FastAPI
 
-logger = logging.getLogger("potato")
+logger = logging.getLogger("camote")
 
 try:
     import psutil
@@ -106,7 +106,7 @@ class RuntimeConfig:
     start_llama_script: Path | None = None
     llama_runtime_settings_path: Path | None = None
     update_state_path: Path | None = None
-    runtime_reset_service: str = "potato-runtime-reset.service"
+    runtime_reset_service: str = "camote-runtime-reset.service"
     start_litert_script: Path | None = None
 
     def __post_init__(self) -> None:
@@ -123,16 +123,16 @@ class RuntimeConfig:
 
     @classmethod
     def from_env(cls) -> "RuntimeConfig":
-        base_dir_env = os.getenv("POTATO_BASE_DIR")
+        base_dir_env = os.getenv("CAMOTE_BASE_DIR")
         if base_dir_env:
             base_dir = Path(base_dir_env)
         else:
-            preferred = Path("/opt/potato")
+            preferred = Path("/opt/camote")
             if preferred.exists() and os.access(preferred, os.W_OK):
                 base_dir = preferred
             else:
-                base_dir = Path.home() / ".cache" / "potato-os"
-        model_path_env = os.getenv("POTATO_MODEL_PATH", "").strip()
+                base_dir = Path.home() / ".cache" / "camote-os"
+        model_path_env = os.getenv("CAMOTE_MODEL_PATH", "").strip()
         if model_path_env:
             model_path = Path(model_path_env)
         else:
@@ -141,34 +141,34 @@ class RuntimeConfig:
             default_filename, _ = default_model_for_device(device_class)
             model_path = base_dir / "models" / default_filename
         download_state_path = Path(
-            os.getenv("POTATO_DOWNLOAD_STATE_PATH", str(base_dir / "state" / "download.json"))
+            os.getenv("CAMOTE_DOWNLOAD_STATE_PATH", str(base_dir / "state" / "download.json"))
         )
         models_state_path = Path(
-            os.getenv("POTATO_MODELS_STATE_PATH", str(base_dir / "state" / "models.json"))
+            os.getenv("CAMOTE_MODELS_STATE_PATH", str(base_dir / "state" / "models.json"))
         )
-        llama_base_url = os.getenv("POTATO_LLAMA_BASE_URL", "http://127.0.0.1:8080")
-        chat_backend_mode = os.getenv("POTATO_CHAT_BACKEND", "llama").strip().lower()
-        web_port = int(os.getenv("POTATO_WEB_PORT", "1983"))
-        llama_port = int(os.getenv("POTATO_LLAMA_PORT", "8080"))
+        llama_base_url = os.getenv("CAMOTE_LLAMA_BASE_URL", "http://127.0.0.1:8080")
+        chat_backend_mode = os.getenv("CAMOTE_CHAT_BACKEND", "llama").strip().lower()
+        web_port = int(os.getenv("CAMOTE_WEB_PORT", "1983"))
+        llama_port = int(os.getenv("CAMOTE_LLAMA_PORT", "8080"))
         ensure_model_script = Path(
-            os.getenv("POTATO_ENSURE_MODEL_SCRIPT", str(base_dir / "bin" / "ensure_model.sh"))
+            os.getenv("CAMOTE_ENSURE_MODEL_SCRIPT", str(base_dir / "bin" / "ensure_model.sh"))
         )
         start_llama_script = Path(
-            os.getenv("POTATO_START_LLAMA_SCRIPT", str(base_dir / "bin" / "start_llama.sh"))
+            os.getenv("CAMOTE_START_LLAMA_SCRIPT", str(base_dir / "bin" / "start_llama.sh"))
         )
         start_litert_script = Path(
-            os.getenv("POTATO_START_LITERT_SCRIPT", str(base_dir / "bin" / "start_litert.sh"))
+            os.getenv("CAMOTE_START_LITERT_SCRIPT", str(base_dir / "bin" / "start_litert.sh"))
         )
         llama_runtime_settings_path = Path(
-            os.getenv("POTATO_LLAMA_RUNTIME_SETTINGS_PATH", str(base_dir / "state" / "llama_runtime.json"))
+            os.getenv("CAMOTE_LLAMA_RUNTIME_SETTINGS_PATH", str(base_dir / "state" / "llama_runtime.json"))
         )
         update_state_path = Path(
-            os.getenv("POTATO_UPDATE_STATE_PATH", str(base_dir / "state" / "update.json"))
+            os.getenv("CAMOTE_UPDATE_STATE_PATH", str(base_dir / "state" / "update.json"))
         )
-        runtime_reset_service = os.getenv("POTATO_RUNTIME_RESET_SERVICE", "potato-runtime-reset.service").strip()
-        enable_orchestrator = os.getenv("POTATO_ENABLE_ORCHESTRATOR", "1") == "1"
-        auto_download_idle_seconds = max(0, _safe_int(os.getenv("POTATO_AUTO_DOWNLOAD_IDLE_SECONDS", "300"), 300))
-        allow_fake_fallback = os.getenv("POTATO_ALLOW_FAKE_FALLBACK", "0") == "1"
+        runtime_reset_service = os.getenv("CAMOTE_RUNTIME_RESET_SERVICE", "camote-runtime-reset.service").strip()
+        enable_orchestrator = os.getenv("CAMOTE_ENABLE_ORCHESTRATOR", "1") == "1"
+        auto_download_idle_seconds = max(0, _safe_int(os.getenv("CAMOTE_AUTO_DOWNLOAD_IDLE_SECONDS", "300"), 300))
+        allow_fake_fallback = os.getenv("CAMOTE_ALLOW_FAKE_FALLBACK", "0") == "1"
 
         return cls(
             base_dir=base_dir,
@@ -227,7 +227,7 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Hardware probing (stays in Potato layer)
+# Hardware probing (stays in Camote layer)
 # ---------------------------------------------------------------------------
 
 
@@ -268,7 +268,7 @@ def _llama_runtime_install_dir(runtime: RuntimeConfig) -> Path:
 
 
 def _store_config(runtime: RuntimeConfig) -> _inferno.RuntimeStoreConfig:
-    """Build an inferno RuntimeStoreConfig from a Potato RuntimeConfig."""
+    """Build an inferno RuntimeStoreConfig from a Camote RuntimeConfig."""
     total_memory_bytes = _detect_total_memory_bytes() or 0
     pi_model_name = _read_pi_device_model_name()
     device_class = _inferno.classify_runtime_device(
@@ -307,7 +307,7 @@ def classify_runtime_device(
 
 
 # ---------------------------------------------------------------------------
-# llama-server context sizing (Potato-owned settings file)
+# llama-server context sizing (Camote-owned settings file)
 # ---------------------------------------------------------------------------
 
 LLAMA_CTX_SIZE_DEFAULT = 16384
@@ -361,14 +361,14 @@ def resolve_llama_ctx_size(
 ) -> tuple[int, str]:
     """Pick llama-server's ``--ctx-size``.
 
-    Precedence: manual override > ``POTATO_CTX_SIZE`` env > pi5-8gb large-model
+    Precedence: manual override > ``CAMOTE_CTX_SIZE`` env > pi5-8gb large-model
     auto rule > built-in default. Returns ``(ctx_size, source)``.
     """
     if isinstance(settings, dict) and settings.get("mode") == "fixed":
         ctx_size = _safe_int(settings.get("ctx_size"), 0)
         if ctx_size in LLAMA_CTX_SIZE_VALID_VALUES:
             return ctx_size, "override"
-    env_raw = os.environ.get("POTATO_CTX_SIZE", "").strip()
+    env_raw = os.environ.get("CAMOTE_CTX_SIZE", "").strip()
     if env_raw:
         env_ctx = _safe_int(env_raw, 0)
         if env_ctx > 0:
@@ -394,12 +394,12 @@ def build_llama_ctx_status(runtime: RuntimeConfig) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Storage helpers (stays in Potato layer)
+# Storage helpers (stays in Camote layer)
 # ---------------------------------------------------------------------------
 
 
 def get_model_upload_max_bytes(runtime: RuntimeConfig) -> int | None:
-    raw_override = os.getenv("POTATO_MODEL_UPLOAD_MAX_BYTES", "").strip()
+    raw_override = os.getenv("CAMOTE_MODEL_UPLOAD_MAX_BYTES", "").strip()
     if raw_override:
         lowered = raw_override.lower()
         if lowered in {"0", "none", "no-limit", "nolimit", "unlimited"}:
@@ -407,7 +407,7 @@ def get_model_upload_max_bytes(runtime: RuntimeConfig) -> int | None:
         parsed = _safe_int(raw_override, default=-1)
         if parsed > 0:
             return parsed
-        logger.warning("Invalid POTATO_MODEL_UPLOAD_MAX_BYTES=%r; falling back to auto limit", raw_override)
+        logger.warning("Invalid CAMOTE_MODEL_UPLOAD_MAX_BYTES=%r; falling back to auto limit", raw_override)
 
     free_bytes = get_model_volume_free_bytes(runtime)
     if free_bytes is not None:
@@ -416,14 +416,14 @@ def get_model_upload_max_bytes(runtime: RuntimeConfig) -> int | None:
 
 
 def get_large_model_warn_threshold_bytes() -> int:
-    raw = os.getenv("POTATO_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", "").strip()
+    raw = os.getenv("CAMOTE_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES", "").strip()
     if not raw:
         return LARGE_MODEL_UNSUPPORTED_PI_WARN_BYTES_DEFAULT
     parsed = _safe_int(raw, default=-1)
     if parsed > 0:
         return parsed
     logger.warning(
-        "Invalid POTATO_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES=%r; using default %d",
+        "Invalid CAMOTE_UNSUPPORTED_PI_LARGE_MODEL_WARN_BYTES=%r; using default %d",
         raw,
         LARGE_MODEL_UNSUPPORTED_PI_WARN_BYTES_DEFAULT,
     )
@@ -431,7 +431,7 @@ def get_large_model_warn_threshold_bytes() -> int:
 
 
 # ---------------------------------------------------------------------------
-# Power calibration (stays in Potato layer)
+# Power calibration (stays in Camote layer)
 # ---------------------------------------------------------------------------
 
 
@@ -446,8 +446,8 @@ def _safe_positive_float(raw_value: Any) -> float | None:
 
 
 def _get_power_calibration_default_coefficients() -> tuple[float, float]:
-    raw_a = os.getenv("POTATO_POWER_ESTIMATE_ADJUST_A", "").strip()
-    raw_b = os.getenv("POTATO_POWER_ESTIMATE_ADJUST_B", "").strip()
+    raw_a = os.getenv("CAMOTE_POWER_ESTIMATE_ADJUST_A", "").strip()
+    raw_b = os.getenv("CAMOTE_POWER_ESTIMATE_ADJUST_B", "").strip()
     a = _safe_positive_float(raw_a) if raw_a else None
     b = None
     if raw_b:
@@ -672,7 +672,7 @@ def _read_installed_runtime_metadata(runtime: RuntimeConfig) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Status builders (delegated to inferno, with Potato-layer adaptation)
+# Status builders (delegated to inferno, with Camote-layer adaptation)
 # ---------------------------------------------------------------------------
 
 
@@ -856,7 +856,7 @@ async def ensure_compatible_runtime(runtime: RuntimeConfig) -> tuple[bool, str]:
 
 
 # ---------------------------------------------------------------------------
-# System metrics (stays in Potato layer — hardware probing)
+# System metrics (stays in Camote layer — hardware probing)
 # ---------------------------------------------------------------------------
 
 
@@ -1532,7 +1532,7 @@ async def system_metrics_loop(app: FastAPI) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Download / storage helpers (stays in Potato layer)
+# Download / storage helpers (stays in Camote layer)
 # ---------------------------------------------------------------------------
 
 
@@ -1616,7 +1616,7 @@ def is_likely_too_large_for_storage(
 
 
 # ---------------------------------------------------------------------------
-# HTTP helpers (stays in Potato layer)
+# HTTP helpers (stays in Camote layer)
 # ---------------------------------------------------------------------------
 
 

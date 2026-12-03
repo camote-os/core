@@ -1,6 +1,6 @@
 {
   "id": "chat",
-  "name": "Potato Chat",
+  "name": "Camote Chat",
   "version": "0.1.0",
   "entry": "main.py",
   "critical": true,
@@ -11,5 +11,5 @@
   "routes": "routes.py",
   "route_prefix": "",
   "icon": "assets/icon.svg",
-  "description": "Chat interface — the first Potato app"
+  "description": "Chat interface — the first Camote app"
 }

@@ -11,7 +11,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib/build_helpers.sh
 source "${REPO_ROOT}/bin/lib/build_helpers.sh"
-GITHUB_REPO="${POTATO_GITHUB_REPO:-potato-os/core}"
+GITHUB_REPO="${CAMOTE_GITHUB_REPO:-camote-os/core}"
 DEFAULT_SLOT_ROOT="${REPO_ROOT}/references/old_reference_design/llama_cpp_binary/runtimes"
 
 FAMILY=""
@@ -33,7 +33,7 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "${FAMILY}" ]; then
-  FAMILY="${POTATO_LLAMA_RUNTIME_FAMILY:-}"
+  FAMILY="${CAMOTE_LLAMA_RUNTIME_FAMILY:-}"
 fi
 if [ -z "${FAMILY}" ]; then
   printf 'ERROR: --family is required (ik_llama or llama_cpp)\n' >&2
@@ -149,7 +149,7 @@ RELEASE_NOTES="$(cat <<NOTES
 ### Install
 
 \`\`\`bash
-POTATO_LLAMA_RELEASE_URL=<asset-url> ./bin/install_dev.sh
+CAMOTE_LLAMA_RELEASE_URL=<asset-url> ./bin/install_dev.sh
 \`\`\`
 NOTES
 )"

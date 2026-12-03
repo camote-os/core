@@ -1,5 +1,5 @@
 {
-  "name": "potato-os-ui-tests",
+  "name": "camote-os-ui-tests",
   "private": true,
   "scripts": {
     "test:ui": "playwright test",

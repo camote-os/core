@@ -1,6 +1,6 @@
 # Recovery, Uninstall, and Rollback
 
-Potato OS is still experimental. For MVP, the recovery story is simple: keep backups and be ready to reflash back to Raspberry Pi OS, another known-good image, or a newer Potato OS image.
+Camote OS is still experimental. For MVP, the recovery story is simple: keep backups and be ready to reflash back to Raspberry Pi OS, another known-good image, or a newer Camote OS image.
 
 ## Before You Start
 
@@ -12,15 +12,15 @@ At minimum, back up:
 - any local files on the Pi you do not want to lose
 - any files on the card that only exist on the current system image
 
-Potato OS provides app-level OTA updates (see below) but does not yet offer a one-click rollback flow or a built-in backup feature.
+Camote OS provides app-level OTA updates (see below) but does not yet offer a one-click rollback flow or a built-in backup feature.
 
 ## OTA Update Recovery
 
-Potato OS supports app-level OTA updates that replace `core/` and `bin/` on the device. The updater creates a backup before applying changes and attempts automatic rollback on failure.
+Camote OS supports app-level OTA updates that replace `core/` and `bin/` on the device. The updater creates a backup before applying changes and attempts automatic rollback on failure.
 
 ### What the updater backs up
 
-Before overwriting live files, the updater copies the current `core/` and `bin/` directories (plus `core/requirements.txt`) to a staging backup at `/opt/potato/.update_staging/_backup/`. This backup is used for automatic rollback if the apply or pip install step fails.
+Before overwriting live files, the updater copies the current `core/` and `bin/` directories (plus `core/requirements.txt`) to a staging backup at `/opt/camote/.update_staging/_backup/`. This backup is used for automatic rollback if the apply or pip install step fails.
 
 ### Auto-recovered failures (no action needed)
 
@@ -39,9 +39,9 @@ If the service won't start after an update (e.g., the backup restore was incompl
 
 ```bash
 # Check service status and logs
-ssh pi@potato.local
-echo raspberry | sudo -S systemctl status potato --no-pager
-echo raspberry | sudo -S journalctl -u potato -n 50 --no-pager
+ssh pi@camote.local
+echo raspberry | sudo -S systemctl status camote --no-pager
+echo raspberry | sudo -S journalctl -u camote -n 50 --no-pager
 ```
 
 To re-deploy the working code from your dev machine:
@@ -49,21 +49,21 @@ To re-deploy the working code from your dev machine:
 ```bash
 export SSHPASS=raspberry
 # Fix ownership if needed
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@potato.local \
-  "echo raspberry | sudo -S chown -R pi:pi /opt/potato/core"
+sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
+  "echo raspberry | sudo -S chown -R pi:pi /opt/camote/core"
 
 # Rsync known-good core/ from your checkout
 sshpass -e rsync -az --delete \
   -e "ssh -o StrictHostKeyChecking=accept-new" \
-  core/ pi@potato.local:/opt/potato/core/
+  core/ pi@camote.local:/opt/camote/core/
 
 # Install dependencies (required — some packages live outside core/)
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@potato.local \
-  "echo raspberry | sudo -S /opt/potato/venv/bin/pip install -r /opt/potato/core/requirements.txt"
+sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
+  "echo raspberry | sudo -S /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt"
 
 # Restart the service
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@potato.local \
-  "echo raspberry | sudo -S systemctl restart potato"
+sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
+  "echo raspberry | sudo -S systemctl restart camote"
 ```
 
 ### When to reflash instead
@@ -84,14 +84,14 @@ Reflash the SD card if:
 
 ## Reflash the Card
 
-Potato OS is currently intended to be used by flashing the SD card image. The expected MVP recovery path is to reflash the card.
+Camote OS is currently intended to be used by flashing the SD card image. The expected MVP recovery path is to reflash the card.
 
 Use one of these targets:
 
 - a backup image of your previous Raspberry Pi OS card
 - a fresh Raspberry Pi OS image
 - another known-good Linux image for the Pi
-- a newer Potato OS image
+- a newer Camote OS image
 
 ### Recommended path
 
@@ -102,28 +102,28 @@ Use one of these targets:
 
 For full-system changes (kernel, firmware, system packages), reflashing remains the expected upgrade path. App-level changes are handled by OTA updates.
 
-### If the first boot of Potato seems stuck
+### If the first boot of Camote seems stuck
 
 Give first boot a few minutes, especially on the first model download. If the web UI never comes up:
 
 - confirm the Pi has power and network access
-- try `http://potato.local` again after a few minutes
+- try `http://camote.local` again after a few minutes
 - if it still does not recover, reflash the card and start clean or return to your previous image
 
 There is no in-place uninstall flow for the flashed image path today.
 
 ## Quick Troubleshooting Before You Reflash
 
-If Potato installed but the UI is not reachable or the service seems unhealthy, check:
+If Camote installed but the UI is not reachable or the service seems unhealthy, check:
 
 ```bash
-systemctl status potato --no-pager
-journalctl -u potato -e
+systemctl status camote --no-pager
+journalctl -u camote -e
 ```
 
 These are the same commands surfaced by the installer after completion. If you are trying to get back to a known-good setup quickly, checking these briefly and then reflashing is a reasonable MVP workflow.
 
-If `potato.local` does not open:
+If `camote.local` does not open:
 
 - make sure the Pi finished booting
 - verify the Pi and your browser are on the same network
