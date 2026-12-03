@@ -39,31 +39,30 @@ If the service won't start after an update (e.g., the backup restore was incompl
 
 ```bash
 # Check service status and logs
-ssh pi@camote.local
-echo raspberry | sudo -S systemctl status camote --no-pager
-echo raspberry | sudo -S journalctl -u camote -n 50 --no-pager
+ssh manuti@camote.local
+sudo systemctl status camote --no-pager
+sudo journalctl -u camote -n 50 --no-pager
 ```
 
 To re-deploy the working code from your dev machine:
 
 ```bash
-export SSHPASS=raspberry
-# Fix ownership if needed
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
-  "echo raspberry | sudo -S chown -R pi:pi /opt/camote/core"
+PI=manuti@camote.local
 
-# Rsync known-good core/ from your checkout
-sshpass -e rsync -az --delete \
-  -e "ssh -o StrictHostKeyChecking=accept-new" \
-  core/ pi@camote.local:/opt/camote/core/
+# Fix ownership if needed (the service runs as camote, not the login user)
+ssh $PI 'sudo chown -R camote:camote /opt/camote/core'
+
+# Rsync known-good core/ from your checkout (requirements.txt lives outside core/)
+rsync -az --delete --exclude requirements.txt --rsync-path="sudo rsync" -e ssh \
+  core/ $PI:/opt/camote/core/
+rsync -az --rsync-path="sudo rsync" -e ssh \
+  requirements.txt $PI:/opt/camote/core/requirements.txt
 
 # Install dependencies (required — some packages live outside core/)
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
-  "echo raspberry | sudo -S /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt"
+ssh $PI 'sudo /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt'
 
 # Restart the service
-sshpass -e ssh -o StrictHostKeyChecking=accept-new pi@camote.local \
-  "echo raspberry | sudo -S systemctl restart camote"
+ssh $PI 'sudo systemctl restart camote'
 ```
 
 ### When to reflash instead
