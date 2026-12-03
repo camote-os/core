@@ -258,13 +258,13 @@ When the bundled `llama-server` needs updating (new ik_llama features, bug fixes
 
 2. **Sync source to Pi** (exclude .git to save bandwidth):
    ```bash
-   sshpass -e rsync -az --delete --exclude '.git' \
-     references/ik_llama.cpp/ pi@camote.local:/tmp/ik_llama_cpp/
+   rsync -az --delete --exclude '.git' \
+     references/ik_llama.cpp/ manuti@camote.local:/tmp/ik_llama_cpp/
    ```
 
 3. **Build on Pi** with the known-working cmake flags:
    ```bash
-   ssh pi@camote.local "sudo bash -c '
+   ssh manuti@camote.local "sudo bash -c '
    rm -rf /tmp/camote-llama-build-manual &&
    mkdir -p /tmp/camote-llama-build-manual &&
    cmake -S /tmp/ik_llama_cpp -B /tmp/camote-llama-build-manual \

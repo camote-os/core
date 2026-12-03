@@ -55,34 +55,40 @@ Tests are organized under `tests/`:
 
 ### Pi deployment
 
-Credentials: `export SSHPASS=raspberry`. All commands below assume `SSHPASS` is set.
+The Pi answers at `camote.local`. This workstation reaches it as `manuti` with key auth and passwordless sudo, so no password goes on a command line:
 
-`/opt/camote/` is owned by `camote:camote`. The `pi` user needs sudo for rsync. Use `SUDO_ASKPASS` (not `--rsync-path="sudo rsync"`, which fails because sudo requires a password).
+```
+PI=manuti@camote.local
+```
 
-These commands are written for a **macOS dev environment**. `COPYFILE_DISABLE=1` prevents macOS tar/rsync from embedding `._` resource fork files (harmless on Linux). The separate chown step compensates for macOS rsync lacking `--chown` (Linux rsync 3.1+ supports it natively).
+A freshly flashed image instead has whatever user Raspberry Pi Imager created (the guides use `pi`/`raspberry`) and its sudo asks for a password: run `ssh-copy-id $PI` once, or prefix the one-off commands with `echo <password> | sudo -S`.
 
-- Fast core deploy:
+`/opt/camote/` is owned by `camote:camote`, and deploys write there as root, so rsync runs through `sudo` on the remote side. That needs passwordless sudo; where it is not configured, point `--rsync-path` at the askpass helper instead: `--rsync-path="SUDO_ASKPASS=/opt/camote/bin/askpass.sh sudo -A rsync"`.
+
+On **macOS**, prefix rsync with `COPYFILE_DISABLE=1` so `._` resource-fork files stay out of the transfer; a following `chown -R` is then unnecessary, since root-owned copies only appear when rsync ran as root through sudo.
+
+- Fast core deploy. `requirements.txt` lives outside `core/` but is installed into `/opt/camote/core/`, so it is excluded from `--delete` and copied on its own; without that the next `pip install` fails:
   ```
-  COPYFILE_DISABLE=1 sshpass -e rsync -az --delete \
-    --rsync-path="SUDO_ASKPASS=/opt/camote/bin/askpass.sh sudo -A rsync" \
-    -e "ssh -o StrictHostKeyChecking=accept-new" \
-    core/ pi@camote.local:/opt/camote/core/
-  sshpass -e ssh pi@camote.local \
-    "echo raspberry | sudo -S /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt"
+  rsync -az --delete --exclude requirements.txt --rsync-path="sudo rsync" -e ssh core/ $PI:/opt/camote/core/
+  rsync -az --rsync-path="sudo rsync" -e ssh requirements.txt $PI:/opt/camote/core/requirements.txt
+  ssh $PI 'sudo /opt/camote/venv/bin/pip install -r /opt/camote/core/requirements.txt'
   ```
 - Fast apps deploy:
   ```
-  COPYFILE_DISABLE=1 sshpass -e rsync -az \
-    --rsync-path="SUDO_ASKPASS=/opt/camote/bin/askpass.sh sudo -A rsync" \
-    -e "ssh -o StrictHostKeyChecking=accept-new" \
-    apps/ pi@camote.local:/opt/camote/apps/
+  rsync -az --rsync-path="sudo rsync" -e ssh apps/ $PI:/opt/camote/apps/
   ```
-- Fix ownership after deploy (macOS rsync lacks `--chown`):
+- Fix ownership after a deploy:
   ```
-  sshpass -e ssh pi@camote.local "echo raspberry | sudo -S chown -R camote:camote /opt/camote/core /opt/camote/apps"
+  ssh $PI 'sudo chown -R camote:camote /opt/camote/core /opt/camote/apps'
   ```
-- Full install: `sshpass -e ssh pi@camote.local "cd /tmp/camote-os && sudo ./bin/install_dev.sh"`
-- Restart service: `sshpass -e ssh pi@camote.local "echo raspberry | sudo -S systemctl restart camote"`
+- Full install: copy the checkout, then run the installer (it is idempotent):
+  ```
+  rsync -az --exclude .git -e ssh ./ $PI:/tmp/camote-os/
+  ssh $PI 'cd /tmp/camote-os && sudo ./bin/install_dev.sh'
+  ```
+  Reuse an already-installed llama runtime instead of downloading one:
+  `sudo env CAMOTE_LLAMA_BUNDLE_SRC=/opt/camote/llama ./bin/install_dev.sh`
+- Restart service: `ssh $PI 'sudo systemctl restart camote'`
 
 ### Image building
 - `./bin/build_local_image.sh --setup-docker`: Build Camote OS image from macOS (recommended entry point).
