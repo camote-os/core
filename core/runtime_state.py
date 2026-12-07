@@ -23,6 +23,11 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - optional on non-Pi dev hosts
     psutil = None  # type: ignore[assignment]
 
+try:
+    from core import gguf_metadata as _gguf_metadata
+except ModuleNotFoundError:  # bin/run.sh starts uvicorn from inside core/
+    import gguf_metadata as _gguf_metadata  # type: ignore[no-redef]
+
 from inferno import hardware_profile as _inferno_hardware_profile
 from inferno import runtime_manager as _inferno
 
@@ -243,6 +248,17 @@ def _detect_total_memory_bytes() -> int | None:
     return total if total > 0 else None
 
 
+def _detect_available_memory_bytes() -> int | None:
+    if psutil is None:
+        return None
+    try:
+        memory = psutil.virtual_memory()
+    except Exception:
+        return None
+    available = _safe_int(getattr(memory, "available", None), default=0)
+    return available if available > 0 else None
+
+
 def _read_pi_device_model_name() -> str | None:
     path = Path("/proc/device-tree/model")
     try:
@@ -366,9 +382,16 @@ def classify_runtime_device(
 
 LLAMA_CTX_SIZE_DEFAULT = 16384
 LLAMA_CTX_SIZE_PI5_8GB_LARGE_MODEL = 8192
+LLAMA_CTX_SIZE_MIN = 4096
 LLAMA_CTX_SIZE_VALID_VALUES = (4096, 8192, 16384)
 # At/above this size an 8 GB board can't afford the default 16k KV cache.
 LLAMA_CTX_LARGE_MODEL_THRESHOLD_BYTES = 5 * 1024 * 1024 * 1024
+
+# Planning policy. The KV cache is anonymous memory that cannot be reclaimed,
+# so the plan leaves room for the OS, the compute graph and the rest of Camote,
+# and assumes the weights may be fully resident (full_ram loading mode).
+LLAMA_CTX_SYSTEM_RESERVE_MIN_BYTES = 1536 * 1024 * 1024
+LLAMA_CTX_SYSTEM_RESERVE_FRACTION = 0.20
 
 
 def _llama_ctx_settings_path(runtime: RuntimeConfig) -> Path:
@@ -407,16 +430,82 @@ def write_llama_ctx_settings(
     return payload
 
 
+def _llama_ctx_memory_budget(
+    *,
+    total_memory_bytes: int,
+    available_memory_bytes: Any,
+    model_size_bytes: int | None,
+) -> int | None:
+    """RAM the KV cache may occupy, or ``None`` when nothing is known."""
+    if total_memory_bytes <= 0:
+        return None
+    reserve = max(
+        LLAMA_CTX_SYSTEM_RESERVE_MIN_BYTES,
+        int(total_memory_bytes * LLAMA_CTX_SYSTEM_RESERVE_FRACTION),
+    )
+    budget = total_memory_bytes - reserve - (model_size_bytes or 0)
+    available = _safe_int(available_memory_bytes, 0)
+    if available > 0:
+        # Never plan past what is actually free right now.
+        budget = min(budget, available - reserve)
+    return max(budget, 0)
+
+
+def plan_llama_ctx_size(
+    *,
+    model_path: Path,
+    profile: dict[str, Any] | None = None,
+) -> tuple[int, str] | None:
+    """Choose the largest context whose KV cache fits in RAM.
+
+    Returns ``(ctx_size, source)`` or ``None`` when the model metadata does not
+    describe its attention shape, so the caller can fall back to a rule.
+    """
+    architecture = _gguf_metadata.read_gguf_architecture(model_path)
+    kv_bytes_per_token = _gguf_metadata.estimate_kv_bytes_per_token(architecture)
+    if not kv_bytes_per_token:
+        return None
+
+    try:
+        model_size_bytes = int(model_path.stat().st_size)
+    except OSError:
+        model_size_bytes = None
+
+    resolved_profile = profile
+    if resolved_profile is None:
+        resolved_profile = build_hardware_profile_snapshot(
+            available_memory_bytes=_detect_available_memory_bytes(),
+            model_size_bytes=model_size_bytes,
+        )
+    memory = (resolved_profile or {}).get("memory") or {}
+    budget = _llama_ctx_memory_budget(
+        total_memory_bytes=_safe_int(memory.get("total_bytes"), 0),
+        available_memory_bytes=memory.get("available_bytes"),
+        model_size_bytes=model_size_bytes,
+    )
+    if budget is None:
+        return None
+
+    for ctx_size in sorted(LLAMA_CTX_SIZE_VALID_VALUES, reverse=True):
+        if kv_bytes_per_token * ctx_size <= budget:
+            return ctx_size, "auto"
+    # Even the smallest size does not fit: keep it and let the plan be visible.
+    return LLAMA_CTX_SIZE_MIN, "auto_low_memory"
+
+
 def resolve_llama_ctx_size(
     *,
     device_class: str,
     model_path: Path,
     settings: dict[str, Any] | None = None,
+    profile: dict[str, Any] | None = None,
 ) -> tuple[int, str]:
     """Pick llama-server's ``--ctx-size``.
 
-    Precedence: manual override > ``CAMOTE_CTX_SIZE`` env > pi5-8gb large-model
-    auto rule > built-in default. Returns ``(ctx_size, source)``.
+    Precedence: manual override > ``CAMOTE_CTX_SIZE`` env > memory-aware plan
+    (KV cache per token from the GGUF architecture) > pi5-8gb large-model rule
+    for models whose metadata cannot be read > built-in default. Returns
+    ``(ctx_size, source)``.
     """
     if isinstance(settings, dict) and settings.get("mode") == "fixed":
         ctx_size = _safe_int(settings.get("ctx_size"), 0)
@@ -427,6 +516,9 @@ def resolve_llama_ctx_size(
         env_ctx = _safe_int(env_raw, 0)
         if env_ctx > 0:
             return env_ctx, "env"
+    planned = plan_llama_ctx_size(model_path=model_path, profile=profile)
+    if planned is not None:
+        return planned
     if device_class == "pi5-8gb":
         try:
             size_bytes = int(model_path.stat().st_size)
