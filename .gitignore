@@ -16,3 +16,5 @@ output/
 .cache/camote-image-cache/
 .cache/pi-gen-arm64/
 .tmp-*.png
+# Private/local handoff notes — never publish
+docs/camote-os-HANDOFF.md
