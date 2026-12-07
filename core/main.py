@@ -104,6 +104,7 @@ try:
         RuntimeConfig,
         _MODEL_LOADING_INACTIVE,
         _detect_installed_runtime_family,
+        build_hardware_profile_snapshot,
         build_large_model_compatibility,
         build_llama_large_model_override_status,
         build_llama_memory_loading_status,
@@ -238,6 +239,7 @@ except ModuleNotFoundError:
         RuntimeConfig,
         _MODEL_LOADING_INACTIVE,
         _detect_installed_runtime_family,
+        build_hardware_profile_snapshot,
         build_large_model_compatibility,
         build_llama_large_model_override_status,
         build_llama_memory_loading_status,
@@ -767,6 +769,12 @@ def _build_status_fs(
     system_payload["device_clock_limits"] = get_device_clock_limits(
         classify_runtime_device(pi_model_name=raw_system_snapshot.get("pi_model_name") if isinstance(raw_system_snapshot, dict) else None)
     )
+    hardware_profile = build_hardware_profile_snapshot(
+        pi_model_name=system_payload.get("pi_model_name"),
+        total_memory_bytes=_safe_int(system_payload.get("memory_total_bytes"), 0) or None,
+        available_memory_bytes=_safe_int(system_payload.get("memory_available_bytes"), 0) or None,
+        model_size_bytes=active_model_size_bytes or None,
+    )
 
     memory_loading_status = build_llama_memory_loading_status(runtime)
     model_loading = compute_model_loading_progress(
@@ -823,6 +831,7 @@ def _build_status_fs(
             "fallback_active": fallback_active,
         },
         "compatibility": compatibility,
+        "hardware_profile": hardware_profile,
         "llama_runtime": build_llama_runtime_status(runtime, app=app, active_model_filename=active_model_path.name),
         "system": system_payload,
         "update": build_update_status(runtime),

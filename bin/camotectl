@@ -14,7 +14,11 @@ Commands:
   logs [api|llm|all]  Stream logs (default: api)
   status              Show human-readable status summary
   restart             Restart the camote service
-  bench [prompt] [n]  Timed generation + snapshot → Markdown benchmark row
+  bench [prompt] [n] [--cold] [--mode auto|mmap|full_ram]
+                      Streaming benchmark: TTFT + decode tok/s + snapshot
+                      → Markdown benchmark row
+                      --cold   restart llama-server first (cold start TTFT)
+                      --mode   set memory loading mode, then restart
 EOF
   exit 1
 }
@@ -196,15 +200,30 @@ cmd_restart() {
 }
 
 # Reproducible micro-benchmark: snapshot /status (device, runtime, power,
-# temp, throttle) and run one timed generation to measure decode tok/s.
+# temp, throttle) and run one streamed generation to measure time to first
+# token (TTFT) and decode tok/s. ``--cold`` and ``--mode`` restart
+# llama-server first, so TTFT then covers process start + model load, which
+# is what a user waits for after activating a model.
 # Prints a human summary plus a ready-to-paste Markdown table row.
 cmd_bench() {
-  local prompt="${1:-Explain quantum computing in three short sentences.}"
-  local max_tokens="${2:-128}"
-  python3 - "$CAMOTE_URL" "$prompt" "$max_tokens" <<'PYEOF'
+  local prompt="" max_tokens="128" cold="0" mode=""
+  local positional=()
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --cold) cold="1"; shift ;;
+      --mode) mode="${2:-}"; shift 2 ;;
+      --mode=*) mode="${1#*=}"; shift ;;
+      *) positional+=("$1"); shift ;;
+    esac
+  done
+  prompt="${positional[0]:-Explain quantum computing in three short sentences.}"
+  max_tokens="${positional[1]:-${max_tokens}}"
+  python3 - "$CAMOTE_URL" "$prompt" "$max_tokens" "$cold" "$mode" <<'PYEOF'
 import json, sys, time, urllib.request
 
 base, prompt, max_tokens = sys.argv[1], sys.argv[2], int(sys.argv[3])
+cold = sys.argv[4] == "1"
+mode = sys.argv[5]
 
 def get_json(url, data=None, timeout=300):
     headers = {"Content-Type": "application/json"} if data else {}
@@ -220,6 +239,7 @@ except Exception as e:
 sysd = st.get("system") or {}
 model = (st.get("model") or {}).get("filename") or "?"
 runtime = ((st.get("llama_runtime") or {}).get("current") or {}).get("family") or "?"
+loading = (st.get("llama_runtime") or {}).get("memory_loading") or {}
 pi = sysd.get("pi_model_name") or "?"
 power = ((sysd.get("power_estimate") or {}).get("adjusted_total_watts"))
 temp = sysd.get("temperature_c")
@@ -228,33 +248,98 @@ throttle = bool(((sysd.get("throttling") or {}).get("any_current")))
 print(f"Model:    {model}")
 print(f"Runtime:  {runtime}")
 print(f"Device:   {pi}")
-print("Running timed generation…")
 
-req = {"model": "local", "stream": False, "temperature": 0.7, "top_p": 0.8,
+t_activate = None
+if mode:
+    print(f"Setting memory loading mode to {mode} (restarts llama-server)…")
+    t_activate = time.time()
+    try:
+        res = get_json(base + "/internal/llama-runtime/memory-loading",
+                       data=json.dumps({"mode": mode}).encode(), timeout=120)
+    except Exception as e:
+        sys.exit(f"memory-loading failed: {e}")
+    print(f"  mode now: {res.get('memory_loading', {}).get('mode', '?')} "
+          f"| restarted: {res.get('restarted')}")
+elif cold:
+    print("Terminating llama-server for a cold start…")
+    t_activate = time.time()
+    try:
+        res = get_json(base + "/internal/restart-llama", data=b"{}", timeout=120)
+    except Exception as e:
+        sys.exit(f"restart failed: {e}")
+    print(f"  restarted: {res.get('restarted')} ({res.get('reason', '?')})")
+
+print("Running streamed generation…")
+
+req = {"model": "local", "stream": True, "temperature": 0.7, "top_p": 0.8,
        "max_tokens": max_tokens,
        "messages": [{"role": "user", "content": prompt}]}
-t0 = time.time()
-try:
-    body = get_json(base + "/v1/chat/completions", data=json.dumps(req).encode())
-except Exception as e:
-    sys.exit(f"generation failed: {e}")
-dt = time.time() - t0
+t_send = time.time()
+chunks = 0
+t_first = None
+t_end = t_send
+last_err = None
+deadline = t_send + 240
+while t_first is None and time.time() < deadline:
+    try:
+        http_req = urllib.request.Request(
+            base + "/v1/chat/completions",
+            data=json.dumps(req).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(http_req, timeout=600) as resp:
+            for raw in resp:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                payload = line[len("data:"):].strip()
+                if payload == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(payload)
+                except ValueError:
+                    continue
+                for choice in obj.get("choices") or []:
+                    text = (choice.get("delta") or {}).get("content") or ""
+                    if text:
+                        chunks += 1
+                        if t_first is None:
+                            t_first = time.time()
+                t_end = time.time()
+        if t_first is None:
+            last_err = "stream ended without tokens"
+            break
+    except Exception as e:
+        # 503 while the orchestrator loads the model: retry until ready.
+        last_err = str(e)
+        time.sleep(0.25)
 
-usage = body.get("usage") or {}
-ctok = int(usage.get("completion_tokens") or 0)
-tps = (ctok / dt) if dt > 0 else 0.0
+if t_first is None:
+    sys.exit(f"generation failed: {last_err or 'timeout'}")
+
+ttft = t_first - t_send
+cold_ttft = (t_first - t_activate) if t_activate is not None else None
+window = max(t_end - t_first, 1e-9)
+tps = ((chunks - 1) / window) if chunks > 1 else 0.0
 pw = f"{power:.2f}" if isinstance(power, (int, float)) else "--"
 tp = f"{temp:.1f}" if isinstance(temp, (int, float)) else "--"
+load_mode = str(loading.get("mode") or "?")
+if mode:
+    load_mode = mode
 
 print()
-print(f"Generated {ctok} tokens in {dt:.1f}s → {tps:.2f} tok/s"
-      f" | power {pw} W | temp {tp} °C | throttling {'yes' if throttle else 'no'}")
+print(f"Generated {chunks} tokens | TTFT {ttft:.2f}s"
+      + (f" | cold TTFT {cold_ttft:.2f}s" if cold_ttft is not None else "")
+      + f" | decode {tps:.2f} tok/s")
+print(f"Power {pw} W | temp {tp} °C | throttling {'yes' if throttle else 'no'}"
+      f" | loading {load_mode}")
 print()
 print("Paste into docs/benchmarks (fill quant + notes):")
-print("| Model | Quant | Runtime | Gen t/s | Power W | Temp °C | Throttle | Notes |")
-print("|-------|-------|---------|---------|---------|---------|----------|-------|")
-print(f"| {model} |  | {runtime} | {tps:.2f} | {pw} | {tp} | "
-      f"{'yes' if throttle else 'no'} |  |")
+print("| Model | Quant | Runtime | TTFT s | Gen t/s | Power W | Temp °C | Throttle | Notes |")
+print("|-------|-------|---------|--------|---------|---------|---------|----------|-------|")
+ttft_cell = f"{cold_ttft:.2f}" if cold_ttft is not None else f"{ttft:.2f}"
+print(f"| {model} |  | {runtime} | {ttft_cell} | {tps:.2f} | {pw} | {tp} | "
+      f"{'yes' if throttle else 'no'} | loading={load_mode} |")
 PYEOF
 }
 
@@ -265,6 +350,6 @@ case "$1" in
   logs)     cmd_logs "${2:-api}" ;;
   status)   cmd_status ;;
   restart)  cmd_restart ;;
-  bench)    cmd_bench "${2:-}" "${3:-128}" ;;
+  bench)    shift; cmd_bench "$@" ;;
   *)        _usage ;;
 esac

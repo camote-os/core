@@ -663,6 +663,25 @@ def test_status_includes_system_runtime_payload(runtime, monkeypatch):
     assert body["system"]["throttling"]["raw"] == "0x80000"
 
 
+def test_status_includes_hardware_profile(runtime):
+    gib = 1024**3
+    system_snapshot = {
+        "available": True,
+        "pi_model_name": "Raspberry Pi 5 Model B Rev 1.0",
+        "memory_total_bytes": 8 * gib,
+        "memory_available_bytes": 5 * gib,
+    }
+
+    body = asyncio.run(build_status(runtime, system_snapshot=system_snapshot))
+
+    profile = body["hardware_profile"]
+    assert profile["device_class"] == "pi5-8gb"
+    assert profile["cpu_features"].keys() >= {"dotprod", "i8mm", "asimd"}
+    assert profile["memory"] == {"total_bytes": 8 * gib, "available_bytes": 5 * gib}
+    assert profile["model"]["fits_available"] is None
+    assert set(profile) == {"device_class", "cpu_features", "memory", "model"}
+
+
 def test_cancel_llama_uses_slot_action_when_available(runtime, monkeypatch):
     runtime.enable_orchestrator = True
     app = create_app(runtime=runtime, enable_orchestrator=True)

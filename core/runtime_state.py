@@ -23,6 +23,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - optional on non-Pi dev hosts
     psutil = None  # type: ignore[assignment]
 
+from inferno import hardware_profile as _inferno_hardware_profile
 from inferno import runtime_manager as _inferno
 
 # ---------------------------------------------------------------------------
@@ -250,6 +251,59 @@ def _read_pi_device_model_name() -> str | None:
         return None
     text = raw.replace(b"\x00", b"").decode("utf-8", errors="replace").strip()
     return text or None
+
+
+CPUINFO_PATH = Path("/proc/cpuinfo")
+# aarch64 exposes the dot-product extension as "asimddp"; x86 tools call it
+# "dotprod". Accept both so the profile reports the capability, not the kernel
+# spelling.
+CPU_FEATURE_ALIASES: dict[str, tuple[str, ...]] = {
+    "dotprod": ("dotprod", "asimddp"),
+    "i8mm": ("i8mm",),
+    "asimd": ("asimd",),
+}
+
+
+def parse_cpu_feature_flags(cpuinfo_text: str) -> dict[str, bool]:
+    """Parse the ``Features:`` line of /proc/cpuinfo into capability flags."""
+    raw_features: set[str] = set()
+    for line in cpuinfo_text.splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key.strip().lower() == "features":
+            raw_features.update(value.split())
+    return {
+        flag: any(alias in raw_features for alias in aliases)
+        for flag, aliases in CPU_FEATURE_ALIASES.items()
+    }
+
+
+def read_cpu_feature_flags(cpuinfo_path: Path | None = None) -> dict[str, bool]:
+    path = cpuinfo_path if cpuinfo_path is not None else CPUINFO_PATH
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {flag: False for flag in CPU_FEATURE_ALIASES}
+    return parse_cpu_feature_flags(text)
+
+
+def build_hardware_profile_snapshot(
+    *,
+    pi_model_name: str | None = None,
+    total_memory_bytes: int | None = None,
+    available_memory_bytes: int | None = None,
+    model_size_bytes: int | None = None,
+) -> dict[str, Any]:
+    """Build inferno's single hardware profile from Camote-probed inputs."""
+    model_name = pi_model_name if pi_model_name is not None else _read_pi_device_model_name()
+    total = total_memory_bytes if total_memory_bytes is not None else _detect_total_memory_bytes()
+    cpu_features = [flag for flag, present in read_cpu_feature_flags().items() if present]
+    return _inferno_hardware_profile.build_hardware_profile(
+        pi_model_name=model_name or "",
+        total_memory_bytes=_safe_int(total, 0),
+        available_memory_bytes=available_memory_bytes,
+        model_size_bytes=model_size_bytes,
+        cpu_features=cpu_features,
+    )
 
 
 # ---------------------------------------------------------------------------
