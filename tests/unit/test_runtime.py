@@ -1632,3 +1632,25 @@ def test_read_llama_ctx_settings_ignores_invalid_values(runtime):
 
     path.write_text("not json", encoding="utf-8")
     assert runtime_state.read_llama_ctx_settings(runtime) == {"mode": "auto"}
+
+
+def test_parse_cpu_feature_flags_maps_aarch64_features_line():
+    raw = (
+        "processor\t: 0\n"
+        "BogoMIPS\t: 108.00\n"
+        "Features\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp "
+        "asimdhp cpuid asimdrdm lrcpc dcpop asimddp i8mm\n"
+        "CPU implementer\t: 0x41\n"
+    )
+
+    assert runtime_state.parse_cpu_feature_flags(raw) == {
+        "dotprod": True,
+        "i8mm": True,
+        "asimd": True,
+    }
+
+
+def test_read_cpu_feature_flags_missing_file_reports_unavailable(tmp_path):
+    flags = runtime_state.read_cpu_feature_flags(tmp_path / "absent-cpuinfo")
+
+    assert flags == {"dotprod": False, "i8mm": False, "asimd": False}
