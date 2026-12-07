@@ -1654,3 +1654,117 @@ def test_read_cpu_feature_flags_missing_file_reports_unavailable(tmp_path):
     flags = runtime_state.read_cpu_feature_flags(tmp_path / "absent-cpuinfo")
 
     assert flags == {"dotprod": False, "i8mm": False, "asimd": False}
+
+
+# -- llama ctx planner (memory-aware) ---------------------------------------
+
+
+def _write_gguf_header(path, *, size_bytes: int = 0):
+    """Write a GGUF header describing a Qwen3-4B-shaped attention stack."""
+    import struct
+
+    def gguf_string(value: str) -> bytes:
+        encoded = value.encode()
+        return struct.pack("<Q", len(encoded)) + encoded
+
+    metadata = {
+        "general.architecture": "qwen3",
+        "qwen3.block_count": 36,
+        "qwen3.attention.head_count": 32,
+        "qwen3.attention.head_count_kv": 8,
+        "qwen3.attention.key_length": 128,
+        "qwen3.attention.value_length": 128,
+    }
+    payload = b"GGUF" + struct.pack("<I", 3) + struct.pack("<QQ", 0, len(metadata))
+    for key, value in metadata.items():
+        if isinstance(value, str):
+            payload += gguf_string(key) + struct.pack("<I", 8) + gguf_string(value)
+        else:
+            payload += gguf_string(key) + struct.pack("<I", 4) + struct.pack("<I", int(value))
+    path.write_bytes(payload)
+    if size_bytes > len(payload):
+        with path.open("r+b") as handle:
+            handle.truncate(size_bytes)
+    return path
+
+
+def _profile(total_bytes: int, available_bytes: int) -> dict:
+    return {"memory": {"total_bytes": total_bytes, "available_bytes": available_bytes}}
+
+
+GIB = 1024**3
+
+
+def test_plan_llama_ctx_size_keeps_16k_when_kv_cache_fits(tmp_path, monkeypatch):
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
+    model = _write_gguf_header(tmp_path / "model.gguf", size_bytes=int(2.5 * GIB))
+
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi5-8gb",
+        model_path=model,
+        settings={"mode": "auto"},
+        profile=_profile(8 * GIB, 6 * GIB),
+    ) == (16384, "auto")
+
+
+def test_plan_llama_ctx_size_lowers_to_8k_when_weights_take_the_room(tmp_path, monkeypatch):
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
+    model = _write_gguf_header(tmp_path / "model.gguf", size_bytes=int(5.5 * GIB))
+
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi5-8gb",
+        model_path=model,
+        settings={"mode": "auto"},
+        profile=_profile(8 * GIB, 6 * GIB),
+    ) == (8192, "auto")
+
+
+def test_plan_llama_ctx_size_uses_minimum_on_a_4gb_board(tmp_path, monkeypatch):
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
+    model = _write_gguf_header(tmp_path / "model.gguf", size_bytes=int(2.5 * GIB))
+
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi4-4gb",
+        model_path=model,
+        settings={"mode": "auto"},
+        profile=_profile(4 * GIB, 3 * GIB),
+    ) == (4096, "auto_low_memory")
+
+
+def test_plan_llama_ctx_size_respects_current_free_memory(tmp_path, monkeypatch):
+    monkeypatch.delenv("CAMOTE_CTX_SIZE", raising=False)
+    model = _write_gguf_header(tmp_path / "model.gguf", size_bytes=int(2.5 * GIB))
+
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi5-8gb",
+        model_path=model,
+        settings={"mode": "auto"},
+        profile=_profile(8 * GIB, 2 * GIB),
+    ) == (4096, "auto")
+
+
+def test_plan_llama_ctx_size_keeps_manual_override_and_env(tmp_path, monkeypatch):
+    model = _write_gguf_header(tmp_path / "model.gguf", size_bytes=int(5.5 * GIB))
+    profile = _profile(8 * GIB, 6 * GIB)
+
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi5-8gb",
+        model_path=model,
+        settings={"mode": "fixed", "ctx_size": 8192},
+        profile=profile,
+    ) == (8192, "override")
+
+    monkeypatch.setenv("CAMOTE_CTX_SIZE", "4096")
+    assert runtime_state.resolve_llama_ctx_size(
+        device_class="pi5-8gb",
+        model_path=model,
+        settings={"mode": "auto"},
+        profile=profile,
+    ) == (4096, "env")
+
+
+def test_plan_llama_ctx_size_returns_none_for_unreadable_metadata(tmp_path):
+    sparse = tmp_path / "plain.gguf"
+    _sparse_model(sparse, 2 * GIB)
+
+    assert runtime_state.plan_llama_ctx_size(model_path=sparse, profile=_profile(8 * GIB, 6 * GIB)) is None
